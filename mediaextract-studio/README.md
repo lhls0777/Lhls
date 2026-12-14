@@ -59,3 +59,7 @@ Desktop UI is experimental and has not been validated on real hardware. / Interf
 ## Desktop improvements / Melhorias gráficas
 
 Batch progress bar and current filename, updated between files. / Barra de progresso do lote e nome do arquivo atual, atualizados entre arquivos. No within-file progress or cancellation yet.
+
+## Audio formats and cancellation / Formatos e cancelamento
+
+GUI supports MP3, FLAC, WAV and M4A (AAC). Cancellation terminates the active FFmpeg process and removes temporary output. Completed files remain. Output folders use Audio_FORMAT; publishing completed files requires hard-link support (e.g. NTFS). / A interface suporta MP3, FLAC, WAV e M4A (AAC). Cancelar encerra o FFmpeg ativo e remove a saída temporária. Arquivos concluídos permanecem. A pasta de saída usa Audio_FORMAT e requer suporte a hard links (ex.: NTFS).

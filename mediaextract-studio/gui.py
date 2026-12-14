@@ -5,23 +5,39 @@ import threading, queue
 
 TITLE = "MediaExtract Studio"
 ACCENT = "#f472b6"
-FIELDS = [["Video folder","Pasta de vídeos",""]]
+FIELDS = [["Video folder","Pasta de vídeos",""],["Format","Formato","mp3"]]
 
-def execute(values, progress=None):
-    import subprocess
+def execute(values, progress=None, cancel=None):
+    import subprocess, tempfile, os
     from pathlib import Path
     folder=Path(values[0])
     if not values[0] or not folder.is_dir(): raise ValueError('Select a valid folder')
-    out=folder/'Audio_MP3';out.mkdir(exist_ok=True);lines=[]
+    fmt=(values[1] if len(values)>1 else 'mp3').lower()
+    codecs={'mp3':['-c:a','libmp3lame','-q:a','0'],'flac':['-c:a','flac'],'wav':['-c:a','pcm_s16le'],'m4a':['-c:a','aac','-b:a','256k']}
+    if fmt not in codecs:raise ValueError('Unsupported format')
+    out=folder/('Audio_'+fmt.upper());out.mkdir(exist_ok=True);lines=[]
     files=[f for f in sorted(folder.iterdir()) if f.is_file() and f.suffix.lower() in {'.mp4','.mkv','.mov','.avi','.webm'}]
     for index,f in enumerate(files,1):
+        if cancel and cancel.is_set():return '\n'.join(lines+['Cancelled / Cancelado'])
         if progress:progress(index-1,len(files),f.name)
-        if f.is_file() and f.suffix.lower() in {'.mp4','.mkv','.mov','.avi','.webm'}:
-            dest=out/(f.name+'.mp3')
-            if dest.exists(): lines.append('Skipped: '+f.name);continue
-            r=subprocess.run(['ffmpeg','-nostdin','-n','-i',str(f),'-vn','-c:a','libmp3lame','-q:a','0',str(dest)],capture_output=True)
-            if r.returncode: dest.unlink(missing_ok=True)
-            lines.append(('OK: ' if not r.returncode else 'Failed: ')+f.name)
+        dest=out/(f.name+'.'+fmt)
+        if dest.exists():lines.append('Skipped: '+f.name);continue
+        fd,tmp=tempfile.mkstemp(suffix='.'+fmt,dir=out);os.close(fd)
+        try:
+            with subprocess.Popen(['ffmpeg','-nostdin','-y','-i',str(f),'-vn',*codecs[fmt],tmp],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) as proc:
+                while proc.poll() is None:
+                    if cancel and cancel.wait(.2):
+                        proc.terminate()
+                        try:proc.wait(timeout=5)
+                        except subprocess.TimeoutExpired:proc.kill();proc.wait()
+                        return '\n'.join(lines+['Cancelled / Cancelado'])
+                    if not cancel:
+                        proc.wait()
+                if proc.returncode==0:
+                    try:os.link(tmp,dest);lines.append('OK: '+f.name)
+                    except FileExistsError:lines.append('Skipped: '+f.name)
+                else:lines.append('Failed: '+f.name)
+        finally:Path(tmp).unlink(missing_ok=True)
     if progress:progress(len(files),len(files),'Done / Concluído')
     return '\n'.join(lines) or 'No supported videos / Nenhum vídeo compatível'
 
@@ -43,7 +59,10 @@ def main():
     labels=[];inputs=[]
     for i,(en,pt,default) in enumerate(FIELDS):
         label=ttk.Label(panel,text=en);label.grid(row=i,column=0,sticky='w',padx=(0,12),pady=5)
-        entry=ttk.Entry(panel,show='*' if en=='Token' else '');entry.insert(0,default);entry.grid(row=i,column=1,sticky='ew',pady=5)
+        entry=ttk.Combobox(panel,values=['mp3','flac','wav','m4a'],state='readonly') if en=='Format' else ttk.Entry(panel)
+        if en=='Format':entry.set(default)
+        else:entry.insert(0,default)
+        entry.grid(row=i,column=1,sticky='ew',pady=5)
         labels.append(label);inputs.append(entry)
         if en=='Video folder':
             def browse(e=entry):
@@ -55,13 +74,19 @@ def main():
     result=queue.Queue()
     progress_queue=queue.Queue()
     progress_bar=ttk.Progressbar(bar,length=150,mode='determinate');progress_bar.pack(side='left',padx=8)
+    cancel=threading.Event()
     def worker(values):
-        try:result.put((True,execute(values,lambda i,n,f:progress_queue.put((i,n,f)))))
+        try:result.put((True,execute(values,lambda i,n,f:progress_queue.put((i,n,f)),cancel)))
         except Exception as e:result.put((False,str(e)))
     def run():
-        values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
+        cancel.clear();progress_bar.configure(value=0);values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
+    ttk.Button(bar,text='Cancel / Cancelar',command=cancel.set).pack(side='left',padx=5)
+    def close():
+        if phase[0]=='working':cancel.set();root.after(200,close)
+        else:root.destroy()
+    root.protocol('WM_DELETE_WINDOW',close)
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
