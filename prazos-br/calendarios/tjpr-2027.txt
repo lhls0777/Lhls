@@ -1,0 +1,43 @@
+# TJPR 2027: dias sem expediente em todas as repartições forenses do Estado do Paraná.
+#
+# Fonte: Decreto Judiciário nº 693/2026 - P-SEP, de 1º/12/2026
+#        (SEI 0079376-51.2026.8.16.6000), Presidência do TJPR.
+#        https://dtic.tjpr.jus.br/documents/d/comunicacao/sei_13805327_decreto
+#
+# Fora deste arquivo:
+# - 8/9 (Padroeira de Curitiba) vale só no Município de Curitiba: use também
+#   tjpr-2027-curitiba.txt.
+# - Feriados locais das demais comarcas (art. 4º do decreto): acrescente os da sua
+#   comarca num arquivo próprio.
+# - Quarta-feira de Cinzas não consta do decreto: dia útil normal.
+# - A suspensão de prazos de 20/12 a 20/1 (CPC, art. 220) já é aplicada pelo prazos-br.
+# - Decretos posteriores podem alterar este calendário. Confira os avisos do TJPR.
+#
+# Uso: prazos prazo 15 -d 2027-02-04 -c calendarios/tjpr-2027.txt
+
+# Art. 1º: feriados
+2027-01-01 sem-expediente Confraternização Universal (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-02-09 sem-expediente Carnaval (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-03-26 sem-expediente Paixão de Cristo (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-04-21 sem-expediente Tiradentes (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-05-01 sem-expediente Dia do Trabalho (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-05-27 sem-expediente Corpus Christi (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-09-07 sem-expediente Independência do Brasil (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-10-12 sem-expediente Nossa Senhora Aparecida (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-10-29 sem-expediente Dia do Funcionário Público, transferido de 28/10 (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-11-02 sem-expediente Finados (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-11-15 sem-expediente Proclamação da República (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-11-20 sem-expediente Consciência Negra (Dec. Jud. TJPR 693/2026, art. 1º)
+2027-12-17 sem-expediente Dia da Justiça, transferido de 8/12 (Dec. Jud. TJPR 693/2026, art. 1º)
+
+# Art. 2º: expediente suspenso, com compensação de 1 hora por dia
+2027-02-08 sem-expediente Véspera de Carnaval, expediente suspenso (Dec. Jud. TJPR 693/2026, art. 2º)
+2027-03-25 sem-expediente Quinta-feira Santa, expediente suspenso (Dec. Jud. TJPR 693/2026, art. 2º)
+2027-05-28 sem-expediente Expediente suspenso (Dec. Jud. TJPR 693/2026, art. 2º)
+2027-09-06 sem-expediente Expediente suspenso (Dec. Jud. TJPR 693/2026, art. 2º)
+2027-10-11 sem-expediente Expediente suspenso (Dec. Jud. TJPR 693/2026, art. 2º)
+2027-11-01 sem-expediente Expediente suspenso (Dec. Jud. TJPR 693/2026, art. 2º)
+
+# Art. 3º: expediente suspenso
+2027-12-24 sem-expediente Véspera de Natal, expediente suspenso (Dec. Jud. TJPR 693/2026, art. 3º)
+2027-12-31 sem-expediente Véspera de Ano Novo, expediente suspenso (Dec. Jud. TJPR 693/2026, art. 3º)

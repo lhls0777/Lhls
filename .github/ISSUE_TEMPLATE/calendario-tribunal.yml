@@ -1,0 +1,26 @@
+name: Calendário de tribunal (prazos-br)
+description: Sugira feriados, suspensões ou expediente reduzido de um tribunal, com a fonte.
+labels: ["prazos-br", "calendário"]
+body:
+  - type: input
+    id: tribunal
+    attributes:
+      label: Tribunal e ano
+      placeholder: TJPR 2027
+    validations:
+      required: true
+  - type: textarea
+    id: datas
+    attributes:
+      label: Datas no formato do prazos-br
+      render: text
+      placeholder: |
+        2027-02-08 sem-expediente Carnaval (Decreto Judiciário nº ...)
+    validations:
+      required: true
+  - type: input
+    id: fonte
+    attributes:
+      label: Link do ato oficial
+    validations:
+      required: true

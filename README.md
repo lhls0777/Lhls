@@ -2,9 +2,22 @@
 
 **Practical tools for everyday technology / Ferramentas práticas para tecnologia do dia a dia**
 
-Six experimental Python projects, licensed individually under MIT. / Seis projetos experimentais em Python, licenciados individualmente sob MIT.
+## [prazos-br](prazos-br/) — prazos processuais com memória de cálculo
+
+Calcula prazos do CPC em dias úteis e mostra, dia a dia, a regra que fez cada dia contar ou não (arts. 216, 219, 220 e 224, feriados por lei federal, calendário do tribunal por arquivo). Também valida números de processo CNJ. Conservador por desenho: faltando um feriado, o vencimento calculado nunca passa do real.
+
+Computes Brazilian civil-procedure deadlines in business days with a day-by-day audit trail, and validates CNJ case numbers.
+
+```bash
+pipx install "git+https://github.com/lhls0777/Lhls.git#subdirectory=prazos-br"
+prazos prazo 15 --disponibilizacao 15/04/2027
+```
+
+[Documentação / Documentation](prazos-br/README.md)
 
 ## Projects / Projetos
+
+Six experimental Python projects, licensed individually under MIT. / Seis projetos experimentais em Python, licenciados individualmente sob MIT.
 
 ### [HA Desktop Companion](ha-desktop-companion/)
 

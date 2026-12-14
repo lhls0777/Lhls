@@ -1,0 +1,16 @@
+# Exemplo de calendário local para o prazos-br.
+#
+# NÃO use este arquivo como está: as datas abaixo mostram o formato, mas quem decide
+# se houve ou não expediente é o tribunal. Copie, troque pelas datas do seu tribunal
+# e cite a fonte (resolução, portaria, aviso) em cada linha.
+#
+# Formato:  AAAA-MM-DD[..AAAA-MM-DD]  tipo  motivo
+# Tipos:    sem-expediente | suspensao | reduzido
+# Tudo depois de # é comentário.
+
+2027-02-08 sem-expediente Segunda-feira de Carnaval (citar o ato do tribunal)
+2027-02-09 sem-expediente Terça-feira de Carnaval (citar o ato do tribunal)
+2027-02-10 reduzido Quarta-feira de Cinzas, expediente a partir das 12h (citar o ato)
+2027-05-27 sem-expediente Corpus Christi (citar o ato do tribunal)
+2027-09-08 sem-expediente Feriado municipal (citar a lei municipal)
+2027-07-12..2027-07-14 suspensao Suspensão de prazos (citar a portaria)
