@@ -68,3 +68,7 @@ Manage opens a local record editor with save and confirmed deletion. Refresh the
 ## Calendar export / Exportação de agenda
 
 Use Calendar / Agenda (.ics) to export saved hearings with a 30-minute display reminder. Import manually into your calendar. Dates without offsets are floating local times; check the destination timezone. Private classification is not encryption. The file contains hearing titles and dates; keep it confidential. Re-importing edited hearings may create duplicates. / Exporte audiências com lembrete de 30 minutos e importe manualmente. Datas sem offset usam horário local flutuante; confira o fuso de destino. A classificação privada não criptografa o arquivo. Proteja os dados e confira possíveis duplicatas após alterações.
+
+## Local reminders / Alertas locais
+
+While the app is open, it checks hearings every 30 seconds and displays a private dialog for events within 30 minutes, once per event per session. No hearing title appears in the dialog. Local dates use the computer timezone. Disable via Local reminders. Not a background Windows service; missed or closed-app reminders are not guaranteed. / Com o aplicativo aberto, consulta audiências a cada 30 segundos e alerta sobre eventos nos próximos 30 minutos, uma vez por sessão e evento. O título não aparece no alerta. Datas locais usam o fuso do computador. Pode desativar. Não é serviço Windows em segundo plano.
