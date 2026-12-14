@@ -146,4 +146,8 @@ class Projects(unittest.TestCase):
         now=datetime.datetime.fromisoformat('2027-01-15T17:00:00+00:00')
         rows=[(1,'2027-01-15T14:15:00-03:00','Demo'),(2,'2027-01-15T18:00:00+00:00','Later'),(3,'invalid','Bad'),(4,'2027-01-15T16:59:00+00:00','Past')]
         self.assertEqual(mod.upcoming_reminders(rows,now),[(1,rows[0][1],'Demo',900)])
+    def test_throughput_bars(self):
+        mod=load('multigig-network-toolkit')
+        self.assertEqual(mod.throughput_bars('Sender / Envio: 9.400 Gbps\nReceiver / Recepção: 9.300 Gbps'),[('Sender / Envio',9.4),('Receiver / Recepção',9.3)])
+        self.assertEqual(mod.throughput_bars('Sender / Envio: NaN Gbps'),[])
 if __name__=='__main__':unittest.main()
