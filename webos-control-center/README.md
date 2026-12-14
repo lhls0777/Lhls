@@ -59,3 +59,9 @@ Desktop UI is experimental and has not been validated on real hardware. / Interf
 ## Desktop improvements / Melhorias gráficas
 
 Read-only report with labeled kernel, storage, uptime and OS sections. / Relatório somente leitura com seções de kernel, armazenamento, tempo ligado e sistema. No firmware modifications.
+
+## App inventory / Inventário de aplicativos
+
+Select Apps / Aplicativos to query listApps over SSH with strict host-key checking. Only ID, title and version are retained; Export saves the JSON report as text. No remote files or settings are modified. Firmware compatibility is not guaranteed. This is an inventory snapshot, not a restorable backup. / Consulte os aplicativos via SSH com verificação da chave do host. Apenas ID, título e versão são mantidos. Exportar salva o relatório JSON como texto. Nenhum arquivo ou configuração remota é alterado. Compatibilidade depende do firmware. Não é um backup restaurável.
+
+API reference: https://www.webosose.org/docs/reference/ls2-api/com-webos-service-applicationmanager/
