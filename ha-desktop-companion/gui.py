@@ -28,6 +28,13 @@ def control(values,entity,action):
         json.load(response)
     return 'Command accepted / Comando aceito; refresh to verify / atualize para verificar'
 
+def widget_rows(report, favorites):
+    states={}
+    for line in report.splitlines():
+        entity,sep,state=line.partition('   |   ')
+        if sep:states[entity]=state
+    return [(entity,states.get(entity,'unknown')) for entity in favorites]
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -94,6 +101,24 @@ def main():
     ttk.Label(frame,text='Filter entities / Filtrar entidades').pack(anchor='w')
     ttk.Entry(frame,textvariable=search).pack(fill='x',pady=(0,8))
     all_rows=[]
+    favorites=[]
+    widgets=ttk.Frame(frame);widgets.pack(fill='x',pady=(0,8))
+    def render_widgets():
+        for child in widgets.winfo_children():child.destroy()
+        for i,(entity,state) in enumerate(widget_rows('\n'.join(all_rows),favorites)):
+            tile=ttk.Frame(widgets,padding=8);tile.grid(row=i//3,column=i%3,sticky='ew')
+            widgets.columnconfigure(i%3,weight=1)
+            ttk.Label(tile,text=entity,wraplength=200).pack(anchor='w')
+            ttk.Label(tile,text=state,foreground=ACCENT).pack(anchor='w')
+    def choose_widgets():
+        from tkinter import simpledialog
+        value=simpledialog.askstring(TITLE,'Entity IDs, comma separated / IDs separados por vírgula (max 6)',initialvalue=', '.join(favorites),parent=root)
+        if value is not None:
+            favorites[:]=list(dict.fromkeys(x.strip() for x in value.split(',') if x.strip()))[:6]
+            render_widgets()
+    ttk.Button(frame,text='Widgets / Favoritos',command=choose_widgets).pack(anchor='w')
+    top=tk.BooleanVar(value=False)
+    ttk.Checkbutton(frame,text='Always on top / Sempre visível',variable=top,command=lambda:root.attributes('-topmost',top.get())).pack(anchor='w')
     def filter_rows(*_):
         query=search.get().casefold()
         output.configure(state='normal');output.delete('1.0','end')
@@ -113,7 +138,10 @@ def main():
     export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
         try:
-            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');all_rows[:]=msg.splitlines();filter_rows();phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
+            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');all_rows[:]=msg.splitlines() if ok and '   |   ' in msg else [];render_widgets();
+            if all_rows:filter_rows()
+            phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
+
         except queue.Empty:pass
         root.after(100,poll)
     def update_status():
