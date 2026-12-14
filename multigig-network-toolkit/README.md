@@ -1,14 +1,51 @@
-# multigig-network-toolkit
+# MultiGig Network Toolkit
 
-TCP latency measurement. Experimental MVP, not a production release.
+![Architecture illustration](assets/overview.svg)
 
-## Usage
-Python 3.10+. Run app.py HOST --port 443. Measures TCP connection latency, not bandwidth or Ethernet link speed.
+[English](#english) · [Português](#português)
+
+## English
+
+### Overview
+Measure TCP connection latency over repeated attempts and report median and success count.
+
+### Requirements
+Python 3.10+, reachable TCP service.
+
+### Quick start
+From the repository root, enter `multigig-network-toolkit`. Run the following example (PowerShell for Windows examples):
+
+```text
+python app.py example.com --port 443 --count 10
+```
+
+### Expected behavior and limitations
+Reports median milliseconds for successful connections. DNS and network conditions may affect results. Does not measure bandwidth or negotiated link speed.
+
+### Security and privacy
+Test only authorized endpoints; count is limited to 1–100.
 
 ## Português
-Medição de latência TCP. Versão experimental. Execute com Python 3.10 ou superior. Consulte os requisitos acima.
 
-## Roadmap
-- Validate on real hardware or representative data.
-- Add error handling and integration tests.
-- Improve UI and documentation.
+### Visão geral
+Mede latência de conexão TCP em tentativas repetidas e informa mediana e sucessos.
+
+### Requisitos
+Python 3.10+, serviço TCP acessível.
+
+### Como executar
+Na raiz do repositório, entre na pasta `multigig-network-toolkit` e execute o exemplo acima. Substitua endereços, caminhos e credenciais de exemplo pelos seus próprios dados.
+
+### Comportamento esperado e limitações
+Informa a mediana em milissegundos das conexões bem-sucedidas. DNS e rede podem afetar resultados. Não mede banda nem velocidade negociada.
+
+### Segurança e privacidade
+Teste apenas destinos autorizados; quantidade limitada a 1–100.
+
+## Roadmap / Próximos passos
+Interface speed detection, throughput tests / Detecção de velocidade e testes de vazão.
+
+## Status / Estado
+Experimental prototype; hardware and end-to-end validation pending. The illustration describes architecture, not an actual screenshot. / Protótipo experimental; validação em hardware e testes completos pendentes. A imagem representa a arquitetura, não uma captura de tela.
+
+[License / Licença MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

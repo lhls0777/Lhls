@@ -1,14 +1,52 @@
-# nvme-health-monitor
+# NVMe Health Monitor
 
-SMART diagnostic report. Experimental MVP, not a production release.
+![Architecture illustration](assets/overview.svg)
 
-## Usage
-Python 3.10+. Requires smartmontools and appropriate device permissions. Run app.py DEVICE. RAID controllers may hide SMART data.
+[English](#english) · [Português](#português)
+
+## English
+
+### Overview
+Read available model, temperature, SMART status and NVMe health information.
+
+### Requirements
+Python 3.10+, smartmontools on PATH, device access permissions.
+
+### Quick start
+From the repository root, enter `nvme-health-monitor`. Run the following example (PowerShell for Windows examples):
+
+```text
+smartctl --scan
+python app.py /dev/nvme0
+```
+
+### Expected behavior and limitations
+Prints JSON including smartctl exit status. Missing fields may be null; RAID/VMD can obscure data. No continuous monitoring.
+
+### Security and privacy
+Use the correct device from scan; SMART is not a guarantee against failure.
 
 ## Português
-Relatório SMART de armazenamento. Versão experimental. Execute com Python 3.10 ou superior. Consulte os requisitos acima.
 
-## Roadmap
-- Validate on real hardware or representative data.
-- Add error handling and integration tests.
-- Improve UI and documentation.
+### Visão geral
+Lê modelo, temperatura, estado SMART e informações de saúde NVMe disponíveis.
+
+### Requisitos
+Python 3.10+, smartmontools no PATH e permissão de acesso ao dispositivo.
+
+### Como executar
+Na raiz do repositório, entre na pasta `nvme-health-monitor` e execute o exemplo acima. Substitua endereços, caminhos e credenciais de exemplo pelos seus próprios dados.
+
+### Comportamento esperado e limitações
+Exibe JSON com código de saída do smartctl. Campos ausentes podem ser nulos; RAID/VMD pode ocultar dados. Sem monitoramento contínuo.
+
+### Segurança e privacidade
+Use o dispositivo correto da busca; SMART não garante ausência de falhas.
+
+## Roadmap / Próximos passos
+History, alerts, Windows device discovery / Histórico, alertas e descoberta no Windows.
+
+## Status / Estado
+Experimental prototype; hardware and end-to-end validation pending. The illustration describes architecture, not an actual screenshot. / Protótipo experimental; validação em hardware e testes completos pendentes. A imagem representa a arquitetura, não uma captura de tela.
+
+[License / Licença MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

@@ -1,14 +1,53 @@
-# ha-desktop-companion
+# HA Desktop Companion
 
-Home Assistant state viewer. Experimental MVP, not a production release.
+![Architecture illustration](assets/overview.svg)
 
-## Usage
-Python 3.10+. Set HA_URL and HA_TOKEN environment variables. Use HTTPS or a trusted local network. Token is never stored by the app.
+[English](#english) · [Português](#português)
+
+## English
+
+### Overview
+View entity IDs and current states in an always-on-top Tkinter window.
+
+### Requirements
+Python 3.10+, Tkinter, reachable Home Assistant and long-lived access token.
+
+### Quick start
+From the repository root, enter `ha-desktop-companion`. Run the following example (PowerShell for Windows examples):
+
+```text
+$env:HA_URL = 'https://ha.example.com'
+$env:HA_TOKEN = '<your-token>'
+python app.py
+```
+
+### Expected behavior and limitations
+The window lists states at startup; it does not refresh automatically or control devices.
+
+### Security and privacy
+Use HTTPS, never commit tokens; remove the environment variable after use.
 
 ## Português
-Visualizador de entidades do Home Assistant. Versão experimental. Execute com Python 3.10 ou superior. Consulte os requisitos acima.
 
-## Roadmap
-- Validate on real hardware or representative data.
-- Add error handling and integration tests.
-- Improve UI and documentation.
+### Visão geral
+Visualize IDs e estados atuais das entidades em uma janela Tkinter sempre visível.
+
+### Requisitos
+Python 3.10+, Tkinter, Home Assistant acessível e token de longa duração.
+
+### Como executar
+Na raiz do repositório, entre na pasta `ha-desktop-companion` e execute o exemplo acima. Substitua endereços, caminhos e credenciais de exemplo pelos seus próprios dados.
+
+### Comportamento esperado e limitações
+A janela lista estados na abertura; não atualiza automaticamente nem controla dispositivos.
+
+### Segurança e privacidade
+Use HTTPS, nunca publique tokens; remova a variável de ambiente após o uso.
+
+## Roadmap / Próximos passos
+Live refresh, filtering, secure credential storage / Atualização contínua, filtros e armazenamento seguro.
+
+## Status / Estado
+Experimental prototype; hardware and end-to-end validation pending. The illustration describes architecture, not an actual screenshot. / Protótipo experimental; validação em hardware e testes completos pendentes. A imagem representa a arquitetura, não uma captura de tela.
+
+[License / Licença MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

@@ -1,14 +1,51 @@
-# mediaextract-studio
+# MediaExtract Studio
 
-Batch MP3 extraction. Experimental MVP, not a production release.
+![Architecture illustration](assets/overview.svg)
 
-## Usage
-Python 3.10+. Requires FFmpeg on PATH. Run app.py FOLDER. Original files are preserved; existing outputs are skipped.
+[English](#english) · [Português](#português)
+
+## English
+
+### Overview
+Extract MP3 audio from supported videos in one folder using LAME quality level 0.
+
+### Requirements
+Python 3.10+, FFmpeg with libmp3lame on PATH.
+
+### Quick start
+From the repository root, enter `mediaextract-studio`. Run the following example (PowerShell for Windows examples):
+
+```text
+python app.py "C:\Videos\Demo"
+```
+
+### Expected behavior and limitations
+Creates Audio_MP3 and names outputs with original extension plus .mp3. Skips existing outputs; nonrecursive, sequential conversion.
+
+### Security and privacy
+Use media you are authorized to process. Original videos are not deleted.
 
 ## Português
-Extração de MP3 em lote. Versão experimental. Execute com Python 3.10 ou superior. Consulte os requisitos acima.
 
-## Roadmap
-- Validate on real hardware or representative data.
-- Add error handling and integration tests.
-- Improve UI and documentation.
+### Visão geral
+Extrai áudio MP3 de vídeos compatíveis em uma pasta usando nível de qualidade 0 do LAME.
+
+### Requisitos
+Python 3.10+, FFmpeg com libmp3lame no PATH.
+
+### Como executar
+Na raiz do repositório, entre na pasta `mediaextract-studio` e execute o exemplo acima. Substitua endereços, caminhos e credenciais de exemplo pelos seus próprios dados.
+
+### Comportamento esperado e limitações
+Cria Audio_MP3 e mantém extensão original antes de .mp3. Ignora saídas existentes; conversão sequencial e não recursiva.
+
+### Segurança e privacidade
+Use mídias que você pode processar legalmente. Vídeos originais não são excluídos.
+
+## Roadmap / Próximos passos
+Progress UI, format options, parallel jobs / Interface de progresso, formatos e paralelismo.
+
+## Status / Estado
+Experimental prototype; hardware and end-to-end validation pending. The illustration describes architecture, not an actual screenshot. / Protótipo experimental; validação em hardware e testes completos pendentes. A imagem representa a arquitetura, não uma captura de tela.
+
+[License / Licença MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
