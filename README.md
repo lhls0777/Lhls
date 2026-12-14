@@ -82,3 +82,7 @@ Shared CI checks Python syntax; functional tests and hardware validation are pen
 ## Contribute / Contribua
 
 Open an issue with reproducible, sanitized details or submit a focused pull request. / Abra uma issue com detalhes reproduzíveis e sem dados sensíveis ou envie um pull request focado.
+
+## Desktop apps / Aplicativos gráficos
+
+Each project now includes `gui.py`, a dark-themed Tkinter interface with EN/PT field labels and background task execution. Run `python gui.py` inside the desired project. / Cada projeto inclui uma interface escura com rótulos EN/PT e execução em segundo plano. Execute `python gui.py` na pasta desejada. Experimental; real-device validation pending. / Experimental; validação em dispositivos reais pendente.

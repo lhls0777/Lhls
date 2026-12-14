@@ -1,0 +1,66 @@
+"""Desktop interface for webOS Control Center."""
+import tkinter as tk
+from tkinter import ttk, filedialog
+import threading, queue
+
+TITLE = "webOS Control Center"
+ACCENT = "#a78bfa"
+FIELDS = [["Host","Host",""],["Port","Porta","22"]]
+
+def execute(values):
+    import subprocess
+    if not values[0] or values[0].startswith('-'): raise ValueError('Invalid host')
+    return subprocess.check_output(['ssh','-p',str(int(values[1])),'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=8','root@'+values[0],'uname -a; df -h; uptime'],stderr=subprocess.STDOUT,text=True,timeout=30)
+
+def main():
+    root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
+    root.configure(bg='#101827')
+    style=ttk.Style(root);style.theme_use('clam')
+    style.configure('TFrame',background='#101827')
+    style.configure('TLabel',background='#101827',foreground='#e2e8f0',font=('Segoe UI',11))
+    style.configure('TButton',background='#263449',foreground='#f8fafc',padding=9)
+    style.configure('Accent.TButton',background=ACCENT,foreground='#101827',font=('Segoe UI',11,'bold'))
+    style.configure('TEntry',fieldbackground='#1e293b',foreground='#f8fafc',insertcolor='white',padding=7)
+    header=ttk.Frame(root,padding=24);header.pack(fill='x')
+    tk.Label(header,text='LHLS  /  OPEN SOURCE',fg=ACCENT,bg='#101827',font=('Segoe UI',10,'bold')).pack(anchor='w')
+    tk.Label(header,text=TITLE,fg='white',bg='#101827',font=('Segoe UI',25,'bold')).pack(anchor='w')
+    lang=tk.StringVar(value='EN')
+    ttk.Combobox(header,textvariable=lang,values=['EN','PT'],state='readonly',width=5).pack(anchor='e')
+    panel=ttk.Frame(root,padding=(24,0,24,12));panel.pack(fill='x');panel.columnconfigure(1,weight=1)
+    labels=[];inputs=[]
+    for i,(en,pt,default) in enumerate(FIELDS):
+        label=ttk.Label(panel,text=en);label.grid(row=i,column=0,sticky='w',padx=(0,12),pady=5)
+        entry=ttk.Entry(panel,show='*' if en=='Token' else '');entry.insert(0,default);entry.grid(row=i,column=1,sticky='ew',pady=5)
+        labels.append(label);inputs.append(entry)
+        if en=='Video folder':
+            def browse(e=entry):
+                path=filedialog.askdirectory()
+                if path:e.delete(0,'end');e.insert(0,path)
+            ttk.Button(panel,text='…',command=browse).grid(row=i,column=2,padx=6)
+    bar=ttk.Frame(root,padding=(24,0));bar.pack(fill='x')
+    status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
+    result=queue.Queue()
+    def worker(values):
+        try:result.put((True,execute(values)))
+        except Exception as e:result.put((False,str(e)))
+    def run():
+        values=[e.get() for e in inputs];button.configure(state='disabled');status.set('Working… / Processando…')
+        threading.Thread(target=worker,args=(values,),daemon=True).start()
+    button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
+    frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
+    output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
+    scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
+    def poll():
+        try:
+            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');status.set('Done / Concluído' if ok else 'Error / Erro');button.configure(state='normal')
+        except queue.Empty:pass
+        root.after(100,poll)
+    def translate(*_):
+        pt=lang.get()=='PT'
+        for label,field in zip(labels,FIELDS):label.configure(text=field[int(pt)])
+        button.configure(text='Executar' if pt else 'Run')
+    lang.trace_add('write',translate)
+    root.after(100,poll);root.mainloop()
+
+if __name__=='__main__':
+    main()
