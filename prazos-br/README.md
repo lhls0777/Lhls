@@ -69,8 +69,19 @@ prazos cnj --dv 1234 2027 8 16 1
 
 ### Calendário do tribunal
 
-Um arquivo de texto, uma linha por data ou intervalo. Veja
-[`calendarios/exemplo.txt`](calendarios/exemplo.txt).
+Calendários prontos, cada linha com a fonte:
+
+| Arquivo | Conteúdo | Fonte |
+|---|---|---|
+| [`tjpr-2027.txt`](calendarios/tjpr-2027.txt) | TJPR, todo o Estado: feriados e suspensões de expediente | Decreto Judiciário nº 693/2026, arts. 1º a 3º |
+| [`tjpr-2027-curitiba.txt`](calendarios/tjpr-2027-curitiba.txt) | 8/9, só no Município de Curitiba | Decreto Judiciário nº 693/2026, art. 1º |
+
+```bash
+prazos prazo 5 -d 2027-02-04 -c calendarios/tjpr-2027.txt -c calendarios/tjpr-2027-curitiba.txt
+```
+
+Para outro tribunal, ou para os feriados da sua comarca, crie um arquivo de texto com uma
+linha por data ou intervalo. Veja [`calendarios/exemplo.txt`](calendarios/exemplo.txt).
 
 ```text
 # AAAA-MM-DD[..AAAA-MM-DD]  tipo  motivo (cite a fonte)
@@ -124,7 +135,9 @@ avisa.
 
 ## Roteiro
 
-- [ ] Calendários de tribunais, com fonte, em `calendarios/` (contribuições bem-vindas)
+- [x] Calendário 2027 do TJPR (todo o Estado e Curitiba)
+- [ ] Feriados locais das demais comarcas do TJPR (art. 4º do Decreto Judiciário nº 693/2026)
+- [ ] Calendários de outros tribunais, com fonte, em `calendarios/` (contribuições bem-vindas)
 - [ ] Modo trabalhista (CLT, arts. 775 e 775-A)
 - [ ] Marcos de início do art. 231 do CPC
 - [ ] Intimação pelo portal, com os 10 dias corridos da Lei 11.419/2006, art. 5º, § 3º

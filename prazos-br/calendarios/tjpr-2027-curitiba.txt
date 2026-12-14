@@ -1,0 +1,8 @@
+# TJPR 2027: feriado só no Município de Curitiba. Use junto com tjpr-2027.txt.
+#
+# Fonte: Decreto Judiciário nº 693/2026 - P-SEP, art. 1º
+#        https://dtic.tjpr.jus.br/documents/d/comunicacao/sei_13805327_decreto
+#
+# Uso: prazos prazo 15 -d 2027-09-01 -c calendarios/tjpr-2027.txt -c calendarios/tjpr-2027-curitiba.txt
+
+2027-09-08 sem-expediente Padroeira de Curitiba, somente no Município de Curitiba (Dec. Jud. TJPR 693/2026, art. 1º)

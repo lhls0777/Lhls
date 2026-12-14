@@ -13,3 +13,4 @@ Primeira versão.
 - Prazo em dobro (`--dobro`).
 - Validação, descrição e cálculo do dígito verificador do número CNJ
   (Resolução CNJ 65/2008).
+- Calendário 2027 do TJPR, todo o Estado e Curitiba (Decreto Judiciário nº 693/2026).
