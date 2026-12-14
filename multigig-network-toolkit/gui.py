@@ -41,6 +41,18 @@ def throughput(host,port,seconds,streams,reverse=False):
         if 'retransmits' in item:lines.append(f"Retransmissions / Retransmissões: {item['retransmits']}")
     return '\n'.join(lines)
 
+def ethernet_report():
+    import subprocess,json,sys
+    if sys.platform!='win32':
+        raise RuntimeError('Ethernet inventory currently requires Windows / Requer Windows')
+    script="$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[System.Text.Encoding]::UTF8; @(Get-NetAdapter -Physical | Select-Object Name,InterfaceDescription,Status,LinkSpeed) | ConvertTo-Json -Compress"
+    result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],capture_output=True,encoding='utf-8',errors='replace',timeout=30)
+    if result.returncode:raise RuntimeError(result.stderr.strip() or 'Adapter query failed')
+    data=json.loads(result.stdout or '[]')
+    if isinstance(data,dict):data=[data]
+    if not isinstance(data,list):raise ValueError('Unexpected adapter response')
+    return json.dumps([{k:a.get(k) for k in ('Name','InterfaceDescription','Status','LinkSpeed')} for a in data],ensure_ascii=False,indent=2)
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -70,10 +82,10 @@ def main():
     phase=['ready']; status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
     result=queue.Queue()
     def worker(values,mode='latency'):
-        try:result.put((True,execute(values) if mode=='latency' else throughput(*values)))
+        try:result.put((True,execute(values) if mode=='latency' else ethernet_report() if mode=='ethernet' else throughput(*values)))
         except Exception as e:result.put((False,str(e)))
     def run():
-        values=[e.get() for e in inputs];button.configure(state='disabled');speed_button.configure(state='disabled');phase[0]='working'; update_status()
+        values=[e.get() for e in inputs];button.configure(state='disabled');speed_button.configure(state='disabled');ethernet_button.configure(state='disabled');phase[0]='working'; update_status()
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
     def speed_dialog():
@@ -87,11 +99,17 @@ def main():
         ttk.Checkbutton(win,text='Reverse / Recepção',variable=reverse).grid(row=4,columnspan=2)
         def start():
             values=[e.get() for e in fields]+[reverse.get()]
-            win.destroy();button.configure(state='disabled');speed_button.configure(state='disabled')
+            win.destroy();button.configure(state='disabled');speed_button.configure(state='disabled');ethernet_button.configure(state='disabled')
             phase[0]='working';update_status()
             threading.Thread(target=worker,args=(values,'speed'),daemon=True).start()
         ttk.Button(win,text='Start / Iniciar',command=start).grid(row=5,columnspan=2,pady=8)
     speed_button=ttk.Button(bar,text='iPerf3',command=speed_dialog);speed_button.pack(side='left',padx=5)
+    def ethernet():
+        if phase[0]=='working':return
+        button.configure(state='disabled');speed_button.configure(state='disabled');ethernet_button.configure(state='disabled')
+        phase[0]='working';update_status()
+        threading.Thread(target=worker,args=([],'ethernet'),daemon=True).start()
+    ethernet_button=ttk.Button(bar,text='Ethernet',command=ethernet);ethernet_button.pack(side='left',padx=5)
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     chart=tk.Canvas(frame,height=155,bg='#172235',highlightthickness=0)
     chart.pack(fill='x',pady=(0,10))
@@ -140,7 +158,7 @@ def main():
                 summary.set(f'Median / Mediana: {statistics.median(vals):.2f} ms   |   Min: {min(vals):.2f}   |   Max: {max(vals):.2f}   |   Success / Sucesso: {len(vals)}/{total}')
             else:summary.set('No samples / Sem amostras')
             draw()
-            output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal');speed_button.configure(state='normal')
+            output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal');speed_button.configure(state='normal');ethernet_button.configure(state='normal')
         except queue.Empty:pass
         root.after(100,poll)
     def update_status():
