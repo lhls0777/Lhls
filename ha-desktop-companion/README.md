@@ -69,3 +69,7 @@ Enable Auto and enter an interval in seconds (15–3600; first scheduled check a
 ## Light controls / Controle de iluminação
 
 Light / Luz supports explicit turn_on and turn_off for a single light entity, with confirmation, HTTPS certificate validation and no redirects. HTTP installations cannot use this control. Refresh to verify actual state. Tokens are not saved by this feature. / Controle individual de luzes com confirmação, HTTPS e sem redirecionamento. Instalações HTTP não podem usar este controle. Atualize para verificar o estado real. O recurso não grava tokens.
+
+## Favorite widgets / Widgets favoritos
+
+Choose up to six entity IDs in Widgets / Favoritos. Cards display the latest retrieved state, or unknown when unavailable. Favorites are session-only; Always on top is optional. Refresh manually or enable Auto. Cards are read-only; use the confirmed Light dialog for commands. / Escolha até seis entidades. Os cartões mostram o último estado consultado ou unknown quando indisponível. Favoritos duram apenas a sessão; janela sempre visível é opcional. Atualize manualmente ou via Auto. Cartões somente leitura; comandos pelo diálogo Luz com confirmação.
