@@ -67,3 +67,7 @@ Install iPerf3 separately and run `iperf3 -s` on an authorized remote endpoint. 
 ## Ethernet inventory / Inventário Ethernet
 
 On Windows, Ethernet queries physical adapters using Get-NetAdapter and reports name, description, status and negotiated link speed. No IP or MAC addresses are collected; no adapter settings are changed. Physical Wi-Fi adapters may also appear. Link speed is not measured throughput; use iPerf3 separately. No cable TDR test is performed. / No Windows, Ethernet consulta adaptadores físicos, estado e velocidade negociada. Não coleta IP ou MAC nem altera configurações. Adaptadores Wi-Fi físicos também podem aparecer. Velocidade negociada não é vazão medida; use iPerf3 separadamente. Não realiza teste TDR de cabo.
+
+## Throughput chart / Gráfico de vazão
+
+Completed iPerf3 runs display sender and receiver bars scaled to the largest measured value (minimum scale 1 Gbps). These are endpoints of one test direction, not simultaneous upload/download or a live gauge. / Resultados iPerf3 exibem barras de envio e recepção relativas ao maior valor medido (escala mínima 1 Gbps). São os extremos de um teste unidirecional, não upload/download simultâneos nem velocímetro em tempo real.
