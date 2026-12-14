@@ -153,4 +153,18 @@ class Projects(unittest.TestCase):
     def test_ha_widget_rows(self):
         mod=load('ha-desktop-companion')
         self.assertEqual(mod.widget_rows('light.demo   |   on\nsensor.temp   |   23',['sensor.temp','light.missing','light.demo']),[('sensor.temp','23'),('light.missing','unknown'),('light.demo','on')])
+    def test_webos_backup_no_overwrite(self):
+        import tempfile
+        from pathlib import Path
+        mod=load('webos-control-center')
+        with tempfile.TemporaryDirectory() as folder, patch.object(mod,'inventory',return_value=json.dumps({'apps':[{'id':'demo','title':'Demo','version':'1'}]})):
+            path=Path(folder)/'backup.json'
+            mod.backup_inventory(['localhost','22'],path)
+            data=json.loads(path.read_text(encoding='utf-8'))
+            self.assertEqual(data['kind'],'webos-app-inventory')
+            self.assertEqual(data['apps'][0]['id'],'demo')
+            self.assertNotIn('host',data)
+            before=path.read_bytes()
+            with self.assertRaises(FileExistsError):mod.backup_inventory(['localhost','22'],path)
+            self.assertEqual(path.read_bytes(),before)
 if __name__=='__main__':unittest.main()
