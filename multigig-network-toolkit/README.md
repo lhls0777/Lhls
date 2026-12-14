@@ -59,3 +59,7 @@ Desktop UI is experimental and has not been validated on real hardware. / Interf
 ## Desktop improvements / Melhorias gráficas
 
 The desktop interface now plots successful TCP attempts, leaves gaps for failed attempts, and reports median, minimum, maximum and success count. / A interface gráfica apresenta tentativas TCP bem-sucedidas, lacunas nas falhas, mediana, mínimo, máximo e quantidade de sucessos.
+
+## iPerf3 throughput / Vazão iPerf3
+
+Install iPerf3 separately and run `iperf3 -s` on an authorized remote endpoint. Open the iPerf3 dialog, enter its host, port (default 5201), duration and parallel streams. Reverse measures server-to-client. Results are TCP throughput, not negotiated link speed. / Instale iPerf3 separadamente e execute `iperf3 -s` em um servidor autorizado. Informe host, porta, duração e fluxos. Reverse mede servidor para cliente. O resultado é vazão TCP, não velocidade negociada da interface.

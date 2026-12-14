@@ -22,6 +22,25 @@ def parse_samples(report):
     import re
     return [(int(m.group(1)),float(m.group(2))) for m in re.finditer(r'^\s*(\d+) \| (\d+(?:\.\d+)?) ms$',report,re.M)]
 
+def throughput(host,port,seconds,streams,reverse=False):
+    import subprocess,json
+    if not host.strip() or host.startswith('-'):raise ValueError('Invalid host')
+    port=int(port);seconds=int(seconds);streams=int(streams)
+    if not 1<=port<=65535 or not 1<=seconds<=60 or not 1<=streams<=8:raise ValueError('Port 1–65535; seconds 1–60; streams 1–8')
+    args=['iperf3','-c',host,'-p',str(port),'-t',str(seconds),'-P',str(streams),'-J']
+    if reverse:args.append('-R')
+    r=subprocess.run(args,capture_output=True,text=True,timeout=seconds+30)
+    if r.returncode:raise RuntimeError(r.stderr.strip() or r.stdout.strip() or 'iPerf3 failed')
+    data=json.loads(r.stdout)
+    if data.get('error'):raise RuntimeError(data['error'])
+    end=data['end']
+    lines=['iPerf3 TCP / '+('Reverse' if reverse else 'Forward')]
+    for key,label in [('sum_sent','Sender / Envio'),('sum_received','Receiver / Recepção')]:
+        item=end.get(key,{})
+        if 'bits_per_second' in item:lines.append(f"{label}: {item['bits_per_second']/1e9:.3f} Gbps")
+        if 'retransmits' in item:lines.append(f"Retransmissions / Retransmissões: {item['retransmits']}")
+    return '\n'.join(lines)
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -50,13 +69,29 @@ def main():
     bar=ttk.Frame(root,padding=(24,0));bar.pack(fill='x')
     phase=['ready']; status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
     result=queue.Queue()
-    def worker(values):
-        try:result.put((True,execute(values)))
+    def worker(values,mode='latency'):
+        try:result.put((True,execute(values) if mode=='latency' else throughput(*values)))
         except Exception as e:result.put((False,str(e)))
     def run():
-        values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
+        values=[e.get() for e in inputs];button.configure(state='disabled');speed_button.configure(state='disabled');phase[0]='working'; update_status()
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
+    def speed_dialog():
+        if phase[0]=='working':return
+        win=tk.Toplevel(root);win.title('iPerf3 TCP');win.transient(root);win.grab_set()
+        fields=[]
+        for i,(label,default) in enumerate([('Server / Servidor',inputs[0].get()),('Port / Porta','5201'),('Seconds / Segundos','10'),('Streams / Fluxos','4')]):
+            ttk.Label(win,text=label).grid(row=i,column=0,padx=8,pady=5)
+            e=ttk.Entry(win);e.insert(0,default);e.grid(row=i,column=1,padx=8,pady=5);fields.append(e)
+        reverse=tk.BooleanVar()
+        ttk.Checkbutton(win,text='Reverse / Recepção',variable=reverse).grid(row=4,columnspan=2)
+        def start():
+            values=[e.get() for e in fields]+[reverse.get()]
+            win.destroy();button.configure(state='disabled');speed_button.configure(state='disabled')
+            phase[0]='working';update_status()
+            threading.Thread(target=worker,args=(values,'speed'),daemon=True).start()
+        ttk.Button(win,text='Start / Iniciar',command=start).grid(row=5,columnspan=2,pady=8)
+    speed_button=ttk.Button(bar,text='iPerf3',command=speed_dialog);speed_button.pack(side='left',padx=5)
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     chart=tk.Canvas(frame,height=155,bg='#172235',highlightthickness=0)
     chart.pack(fill='x',pady=(0,10))
@@ -105,7 +140,7 @@ def main():
                 summary.set(f'Median / Mediana: {statistics.median(vals):.2f} ms   |   Min: {min(vals):.2f}   |   Max: {max(vals):.2f}   |   Success / Sucesso: {len(vals)}/{total}')
             else:summary.set('No samples / Sem amostras')
             draw()
-            output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
+            output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal');speed_button.configure(state='normal')
         except queue.Empty:pass
         root.after(100,poll)
     def update_status():
