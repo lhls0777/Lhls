@@ -140,4 +140,10 @@ class Projects(unittest.TestCase):
         self.assertIsNone(mod.progress_estimate(['out_time_us=N/A'],100,10))
         self.assertIsNone(mod.progress_estimate(['out_time_us=1'],0,10))
         self.assertEqual(mod.progress_estimate(['out_time_us=0'],100,10),(0,None))
+    def test_hearing_reminders(self):
+        import datetime
+        mod=load('jurisdesk-br')
+        now=datetime.datetime.fromisoformat('2027-01-15T17:00:00+00:00')
+        rows=[(1,'2027-01-15T14:15:00-03:00','Demo'),(2,'2027-01-15T18:00:00+00:00','Later'),(3,'invalid','Bad'),(4,'2027-01-15T16:59:00+00:00','Past')]
+        self.assertEqual(mod.upcoming_reminders(rows,now),[(1,rows[0][1],'Demo',900)])
 if __name__=='__main__':unittest.main()
