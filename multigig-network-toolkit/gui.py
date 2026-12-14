@@ -41,6 +41,14 @@ def throughput(host,port,seconds,streams,reverse=False):
         if 'retransmits' in item:lines.append(f"Retransmissions / Retransmissões: {item['retransmits']}")
     return '\n'.join(lines)
 
+def throughput_bars(report):
+    import re,math
+    values=[]
+    for label,value in re.findall(r'^(Sender / Envio|Receiver / Recepção): (\d+(?:\.\d+)?) Gbps$',report,re.M):
+        speed=float(value)
+        if math.isfinite(speed):values.append((label,speed))
+    return values
+
 def ethernet_report():
     import subprocess,json,sys
     if sys.platform!='win32':
@@ -114,11 +122,20 @@ def main():
     chart=tk.Canvas(frame,height=155,bg='#172235',highlightthickness=0)
     chart.pack(fill='x',pady=(0,10))
     chart_data=[]
+    speed_data=[]
     summary=tk.StringVar(value='TCP latency / Latência TCP')
     ttk.Label(frame,textvariable=summary).pack(anchor='w')
     def draw(*_):
         chart.delete('all')
         w=max(chart.winfo_width(),100); h=max(chart.winfo_height(),100)
+        if speed_data:
+            scale=max(1,max(v for _,v in speed_data))
+            for i,(label,value) in enumerate(speed_data):
+                y=12+i*60
+                chart.create_text(12,y,text=f'{label}: {value:.3f} Gbps',anchor='nw',fill='#e2e8f0')
+                chart.create_rectangle(12,y+22,w-12,y+42,fill='#334155',outline='')
+                chart.create_rectangle(12,y+22,12+(w-24)*value/scale,y+42,fill=ACCENT,outline='')
+            return
         if not chart_data:
             chart.create_text(w/2,h/2,text='No samples / Sem amostras',fill='#94a3b8')
             return
@@ -151,11 +168,13 @@ def main():
         try:
             ok,msg=result.get_nowait()
             chart_data[:]=parse_samples(msg) if ok else []
+            speed_data[:]=throughput_bars(msg) if ok and msg.startswith('iPerf3 TCP / ') else []
             if chart_data:
                 import statistics
                 vals=[v for _,v in chart_data]
                 total=sum(1 for line in msg.splitlines() if ' | ' in line)
                 summary.set(f'Median / Mediana: {statistics.median(vals):.2f} ms   |   Min: {min(vals):.2f}   |   Max: {max(vals):.2f}   |   Success / Sucesso: {len(vals)}/{total}')
+            elif speed_data:summary.set('iPerf3 result / Resultado — relative to highest measured value / relativo ao maior valor medido')
             else:summary.set('No samples / Sem amostras')
             draw()
             output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal');speed_button.configure(state='normal');ethernet_button.configure(state='normal')
