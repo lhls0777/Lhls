@@ -95,4 +95,15 @@ class Projects(unittest.TestCase):
         rows=['null','bad',json.dumps({'device':'a','temperature_c':True}),json.dumps({'device':'b','temperature_c':99})]
         rows.extend(json.dumps({'device':'a','temperature_c':v}) for v in [30,31,32])
         self.assertEqual(mod.recent_temperatures(rows,'a',2),[31,32])
+    def test_webos_inventory(self):
+        mod=load('webos-control-center')
+        payload={'returnValue':True,'apps':[{'id':'demo','title':'Demo','version':'1','secret':'omit'}]}
+        with patch('subprocess.check_output',return_value=json.dumps(payload)) as call:
+            data=json.loads(mod.inventory(['localhost','22']))
+            self.assertEqual(data,{'count':1,'apps':[{'id':'demo','title':'Demo','version':'1'}]})
+            self.assertIn('StrictHostKeyChecking=yes',call.call_args.args[0])
+    def test_webos_inventory_invalid(self):
+        with patch('subprocess.check_output') as call:
+            with self.assertRaises(ValueError):load('webos-control-center').inventory(['bad@host','22'])
+            call.assert_not_called()
 if __name__=='__main__':unittest.main()
