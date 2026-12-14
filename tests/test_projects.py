@@ -38,4 +38,41 @@ class Projects(unittest.TestCase):
             mod=load('jurisdesk-br')
             self.assertIn('Demo',mod.execute(['2027-01-15T14:00','Demo']))
             self.assertIn('Demo',mod.execute(['','']))
+    def test_latency_parser(self):
+        mod=load('multigig-network-toolkit')
+        self.assertEqual(mod.parse_samples('01 | 1.25 ms\n02 | timeout\n03 | 2.50 ms'),[(1,1.25),(3,2.5)])
+    def test_iperf_reverse(self):
+        mod=load('multigig-network-toolkit')
+        r=MagicMock(returncode=0,stdout=json.dumps({'end':{'sum_sent':{'bits_per_second':9400000000,'retransmits':3},'sum_received':{'bits_per_second':9300000000}}}))
+        with patch('subprocess.run',return_value=r) as run:
+            report=mod.throughput('localhost',5201,10,4,True)
+            self.assertIn('9.400 Gbps',report)
+            self.assertIn('9.300 Gbps',report)
+            self.assertIn('-R',run.call_args.args[0])
+    def test_iperf_invalid_limits(self):
+        mod=load('multigig-network-toolkit')
+        with patch('subprocess.run') as run:
+            for args in [('localhost',0,10,4),('localhost',5201,61,4),('localhost',5201,10,9),('-bad',5201,10,4)]:
+                with self.assertRaises(ValueError):mod.throughput(*args)
+            run.assert_not_called()
+    def test_media_cancel_before_start(self):
+        import tempfile,threading
+        mod=load('mediaextract-studio')
+        with tempfile.TemporaryDirectory() as d:
+            src=pathlib.Path(d)/'sample.mp4';src.write_bytes(b'original')
+            cancel=threading.Event();cancel.set()
+            with patch('subprocess.Popen') as proc:
+                self.assertIn('Cancelled',mod.execute([d,'flac'],cancel=cancel))
+                proc.assert_not_called()
+            self.assertEqual(src.read_bytes(),b'original')
+    def test_media_existing_output(self):
+        import tempfile
+        mod=load('mediaextract-studio')
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d);(root/'sample.mp4').write_bytes(b'original')
+            out=root/'Audio_FLAC';out.mkdir();dest=out/'sample.mp4.flac';dest.write_bytes(b'existing')
+            with patch('subprocess.Popen') as proc:
+                self.assertIn('Skipped',mod.execute([d,'flac']))
+                proc.assert_not_called()
+            self.assertEqual(dest.read_bytes(),b'existing')
 if __name__=='__main__':unittest.main()
