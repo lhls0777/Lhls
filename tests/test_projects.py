@@ -85,4 +85,14 @@ class Projects(unittest.TestCase):
     def test_calendar_utf8_folding(self):
         data=load('jurisdesk-br').calendar_ics([(1,'2027-01-15T14:00','á'*100)])
         self.assertTrue(all(len(line.encode('utf-8'))<=75 for line in data.split('\r\n')))
+    def test_nvme_alerts(self):
+        mod=load('nvme-health-monitor')
+        self.assertEqual(len(mod.health_alerts({'temperature':{'current':70},'smart_status':{'passed':False},'nvme':{'critical_warning':2}})),3)
+        self.assertEqual(mod.health_alerts({'temperature':{'current':69}}),[])
+        self.assertEqual(mod.health_alerts({}),[])
+    def test_nvme_history(self):
+        mod=load('nvme-health-monitor')
+        rows=['null','bad',json.dumps({'device':'a','temperature_c':True}),json.dumps({'device':'b','temperature_c':99})]
+        rows.extend(json.dumps({'device':'a','temperature_c':v}) for v in [30,31,32])
+        self.assertEqual(mod.recent_temperatures(rows,'a',2),[31,32])
 if __name__=='__main__':unittest.main()
