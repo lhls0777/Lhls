@@ -1,0 +1,41 @@
+name: Publish experimental v0.1.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE: 6557a49d63aaf6c2d49d375e04764569518628b0
+      RUN: "49336912471"
+    steps:
+      - name: Verify approved source and download matching archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/actions/runs/$RUN --jq .head_sha)" = "$SOURCE"
+          test "$(gh api repos/$GH_REPO/actions/runs/$RUN --jq .conclusion)" = success
+          test "$(gh api repos/$GH_REPO/actions/runs/49336912380 --jq .head_sha)" = "$SOURCE"
+          test "$(gh api repos/$GH_REPO/actions/runs/49336912380 --jq .conclusion)" = success
+          mkdir release
+          for name in ha-desktop-companion-windows webos-control-center-windows multigig-network-toolkit-windows jurisdesk-br-windows nvme-health-monitor-windows mediaextract-studio-windows desktop-screenshots; do
+            id=$(gh api repos/$GH_REPO/actions/runs/$RUN/artifacts --jq ".artifacts[] | select(.name == \"$name\" and .expired == false) | .id")
+            test -n "$id"
+            digest=$(gh api repos/$GH_REPO/actions/artifacts/$id --jq .digest)
+            gh api repos/$GH_REPO/actions/artifacts/$id/zip > "release/$name.zip"
+            printf '%s  %s\n' "${digest#sha256:}" "release/$name.zip" | sha256sum -c -
+          done
+          (cd release && sha256sum *.zip > SHA256SUMS.txt)
+      - name: Publish immutable candidate assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "Release already exists; refusing overwrite."
+            exit 1
+          fi
+          gh release create v0.1.0 release/* --target "$SOURCE" --prerelease --title "v0.1.0 — Experimental" --notes "Experimental unsigned Windows builds; external dependencies apply. Physical validation of recent features pending. Linux GUI screenshots; no visual review claimed. webOS backup is inventory only, no restore. / Versão experimental sem assinatura; dependências externas; validação física pendente. Capturas Linux sem revisão visual. Backup webOS apenas inventário. SHA256SUMS.txt contains verified ZIP hashes."
