@@ -42,6 +42,18 @@ def calendar_ics(rows):
     lines.append('END:VCALENDAR')
     return '\r\n'.join(map(fold,lines))+'\r\n'
 
+def upcoming_reminders(rows,now,minutes=30):
+    import datetime
+    found=[]
+    for ident,date,title in rows:
+        try:
+            start=datetime.datetime.fromisoformat(date)
+            if start.tzinfo is None:start=start.astimezone()
+            remaining=(start-now).total_seconds()
+            if 0<=remaining<=minutes*60:found.append((ident,date,title,remaining))
+        except (ValueError,TypeError,OverflowError):continue
+    return sorted(found,key=lambda row:row[3])
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x820');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -179,6 +191,28 @@ def main():
         button.configure(text='Executar' if pt else 'Run')
         export_button.configure(text='Exportar' if pt else 'Export')
     lang.trace_add('write',translate)
+    reminders=tk.BooleanVar(value=True)
+    ttk.Checkbutton(header,text='Local reminders / Alertas locais',variable=reminders).pack(anchor='e')
+    notified=set()
+    def reminder_tick():
+        import sqlite3
+        from pathlib import Path
+        from tkinter import messagebox
+        try:
+            if reminders.get() and phase[0]!='working':
+                with sqlite3.connect(Path.home()/'.jurisdesk.sqlite',timeout=1) as db:
+                    db.execute('create table if not exists hearings (date text, title text)')
+                    rows=db.execute('select rowid,date,title from hearings').fetchall()
+                due=upcoming_reminders(rows,datetime.datetime.now(datetime.timezone.utc))
+                for ident,date,title,remaining in due:
+                    key=(ident,date,title)
+                    if key not in notified:
+                        notified.add(key)
+                        messagebox.showinfo(TITLE,'Upcoming hearing / Audiência próxima: '+str(int(remaining//60))+' min',parent=root)
+        except sqlite3.Error:
+            status.set('Reminder query failed / Falha na consulta de alertas')
+        finally:root.after(30000,reminder_tick)
+    root.after(30000,reminder_tick)
     root.after(100,poll)
     import os
     if os.environ.get('LHLS_UI_SMOKE') == '1':
