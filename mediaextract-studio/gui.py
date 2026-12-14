@@ -48,27 +48,41 @@ def main():
                 if path:e.delete(0,'end');e.insert(0,path)
             ttk.Button(panel,text='…',command=browse).grid(row=i,column=2,padx=6)
     bar=ttk.Frame(root,padding=(24,0));bar.pack(fill='x')
-    status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
+    phase=['ready']; status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
     result=queue.Queue()
     def worker(values):
         try:result.put((True,execute(values)))
         except Exception as e:result.put((False,str(e)))
     def run():
-        values=[e.get() for e in inputs];button.configure(state='disabled');status.set('Working… / Processando…')
+        values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
+    def export():
+        from pathlib import Path
+        path=filedialog.asksaveasfilename(defaultextension='.txt',filetypes=[('Text','*.txt')])
+        if path:
+            try: Path(path).write_text(output.get('1.0','end-1c'),encoding='utf-8')
+            except OSError as e:
+                from tkinter import messagebox
+                messagebox.showerror(TITLE,str(e))
+    export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
         try:
-            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');status.set('Done / Concluído' if ok else 'Error / Erro');button.configure(state='normal')
+            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
         except queue.Empty:pass
         root.after(100,poll)
+    def update_status():
+        words={'ready':('Ready','Pronto'),'working':('Working…','Processando…'),'done':('Done','Concluído'),'error':('Error','Erro')}
+        status.set(words[phase[0]][int(lang.get()=='PT')])
     def translate(*_):
+        update_status()
         pt=lang.get()=='PT'
         for label,field in zip(labels,FIELDS):label.configure(text=field[int(pt)])
         button.configure(text='Executar' if pt else 'Run')
+        export_button.configure(text='Exportar' if pt else 'Export')
     lang.trace_add('write',translate)
     root.after(100,poll)
     import os
