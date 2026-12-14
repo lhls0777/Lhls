@@ -13,6 +13,21 @@ def execute(values):
     with urllib.request.urlopen(req,timeout=10) as r: data=json.load(r)
     return '\n'.join(f"{s['entity_id']}   |   {s['state']}" for s in sorted(data,key=lambda x:x['entity_id']))
 
+def control(values,entity,action):
+    import urllib.request,urllib.parse,json,re
+    if not re.fullmatch(r'light\.[a-z0-9_]+',entity) or action not in ('turn_on','turn_off'):
+        raise ValueError('Only explicit light on/off supported')
+    url=urllib.parse.urlsplit(values[0])
+    if url.scheme!='https' or not url.hostname or url.username or url.password or url.query or url.fragment:
+        raise ValueError('Controls require HTTPS without embedded credentials')
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs):
+            return None
+    req=urllib.request.Request(values[0].rstrip('/')+'/api/services/light/'+action,data=json.dumps({'entity_id':entity}).encode(),headers={'Authorization':'Bearer '+values[1],'Content-Type':'application/json'},method='POST')
+    with urllib.request.build_opener(NoRedirect()).open(req,timeout=10) as response:
+        json.load(response)
+    return 'Command accepted / Comando aceito; refresh to verify / atualize para verificar'
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -59,6 +74,21 @@ def main():
         if auto.get() and phase[0]!='working' and all(e.get().strip() for e in inputs):run()
         root.after(seconds*1000,refresh_tick)
     root.after(60000,refresh_tick)
+    def light_control():
+        from tkinter import simpledialog,messagebox
+        if phase[0]=='working':return
+        entity=simpledialog.askstring(TITLE,'Light entity ID / ID da luz',parent=root)
+        if not entity:return
+        action=simpledialog.askstring(TITLE,'turn_on or turn_off',parent=root)
+        if action not in ('turn_on','turn_off'):return
+        values=[e.get() for e in inputs]
+        if not messagebox.askyesno(TITLE,f'{action}: {entity}?',parent=root):return
+        phase[0]='working';button.configure(state='disabled');update_status()
+        def task():
+            try:result.put((True,control(values,entity,action)))
+            except Exception as e:result.put((False,str(e)))
+        threading.Thread(target=task,daemon=True).start()
+    ttk.Button(bar,text='Light / Luz',command=light_control).pack(side='left',padx=5)
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     search=tk.StringVar()
     ttk.Label(frame,text='Filter entities / Filtrar entidades').pack(anchor='w')
