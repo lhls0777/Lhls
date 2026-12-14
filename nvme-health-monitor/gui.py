@@ -14,6 +14,32 @@ def execute(values):
     d=json.loads(r.stdout)
     return json.dumps({'model':d.get('model_name'),'temperature':d.get('temperature'),'smart_status':d.get('smart_status'),'nvme':d.get('nvme_smart_health_information_log'),'exit_status':r.returncode},indent=2)
 
+def health_alerts(data, threshold=70):
+    import math
+    alerts=[]
+    temp=(data.get('temperature') or {}).get('current')
+    if type(temp) in (int,float) and math.isfinite(temp) and temp>=threshold:
+        alerts.append('Temperature / Temperatura: '+str(temp)+' °C')
+    if (data.get('smart_status') or {}).get('passed') is False:
+        alerts.append('SMART failure / Falha SMART')
+    warning=(data.get('nvme') or {}).get('critical_warning')
+    if type(warning) is int and warning>0:
+        alerts.append(f'NVMe critical warning / Aviso crítico: 0x{warning:02x}')
+    return alerts
+
+def recent_temperatures(lines, device, limit=120):
+    import json,math
+    from collections import deque
+    values=deque(maxlen=limit)
+    for line in lines:
+        try:
+            row=json.loads(line)
+            value=row.get('temperature_c')
+            if row.get('device')==device and type(value) in (int,float) and math.isfinite(value):
+                values.append(value)
+        except (ValueError,AttributeError):continue
+    return list(values)
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -64,24 +90,44 @@ def main():
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     history=ttk.Label(frame,text='History / Histórico: no readings')
     history.pack(anchor='w')
+    alert=ttk.Label(frame,text='No reading / Sem leitura');alert.pack(anchor='w')
+    threshold=tk.StringVar(value='70')
+    ttk.Label(bar,text='Alert °C').pack(side='left',padx=4)
+    ttk.Entry(bar,textvariable=threshold,width=4).pack(side='left')
+    chart=tk.Canvas(frame,height=120,bg='#172235',highlightthickness=0)
+    chart.pack(fill='x',pady=5)
     readings=[]
+    def draw(_=None):
+        chart.delete('all')
+        if not readings:return
+        w=max(chart.winfo_width(),100);h=max(chart.winfo_height(),100)
+        lo=min(readings)-2;hi=max(readings)+2
+        points=[(12+i*(w-24)/max(1,len(readings)-1),h-12-(v-lo)*(h-24)/(hi-lo)) for i,v in enumerate(readings)]
+        if len(points)>1:chart.create_line(*[c for p in points for c in p],fill=ACCENT,width=2)
+        else:
+            x,y=points[0];chart.create_oval(x-3,y-3,x+3,y+3,fill=ACCENT)
+    chart.bind('<Configure>',draw)
     def record(msg):
         import json,datetime
         from pathlib import Path
         data=json.loads(msg)
+        try:limit=float(threshold.get())
+        except ValueError:limit=70
+        if not 0<=limit<=120:limit=70
+        warnings=health_alerts(data,limit)
+        alert.configure(text=' | '.join(warnings) if warnings else 'No reported alert / Sem alerta informado')
         temp=(data.get('temperature') or {}).get('current')
-        if not isinstance(temp,(int,float)):return
+        import math
+        if type(temp) not in (int,float) or not math.isfinite(temp):
+            readings.clear();draw();history.configure(text='Temperature unavailable / Temperatura indisponível');return
         item={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'device':active_device[0],'temperature_c':temp}
         path=Path.home()/'.lhls-nvme-history.jsonl'
         with path.open('a',encoding='utf-8') as f:f.write(json.dumps(item)+'\n')
-        readings.clear()
         with path.open(encoding='utf-8') as f:
-            for line in f:
-                try:
-                    row=json.loads(line)
-                    if row.get('device')==active_device[0]:readings.append(row['temperature_c'])
-                except (ValueError,KeyError):continue
-        history.configure(text=f'History / Histórico: {len(readings)} | Min {min(readings)} °C | Max {max(readings)} °C')
+            readings[:]=recent_temperatures(f,active_device[0])
+        if readings:
+            history.configure(text=f'Last / Últimas {len(readings)} | Min {min(readings)} °C | Max {max(readings)} °C')
+        draw()
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
     def export():
