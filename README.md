@@ -90,7 +90,7 @@ Open a project README for dependencies and commands. / Consulte o README de cada
 
 ## Quality / Qualidade
 
-Shared CI checks Python syntax; functional tests and hardware validation are pending. Illustrations are not screenshots. / A CI compartilhada verifica sintaxe Python; testes funcionais e validação em hardware estão pendentes. As ilustrações não são capturas de tela.
+Shared CI checks syntax, regression tests, GUI startup and Windows builds. Physical validation remains limited. Illustrations are not screenshots. / CI verifica sintaxe, regressões, abertura das interfaces e builds Windows. Validação física limitada. Ilustrações não são capturas de tela.
 
 ## Contribute / Contribua
 
@@ -103,3 +103,7 @@ Each project now includes `gui.py`, a dark-themed Tkinter interface with EN/PT f
 ## Builds and validation / Compilação e validação
 
 See [validation guide](docs/VALIDATION.md) and [GitHub Actions](https://github.com/lhls0777/Lhls/actions). Automated tests, screenshot capture and Windows executable builds are configured; results depend on successful CI runs. / Testes, capturas e compilação Windows configurados; os resultados dependem da execução bem-sucedida da CI.
+
+## Experimental candidate / Candidato experimental
+
+[Current features and roadmap / Funcionalidades e roadmap](docs/ROADMAP.md) · [v0.1.0 candidate notes / Notas](docs/RELEASE-v0.1.0.md) · [Matching Windows builds, screenshots and hashes / Builds, capturas e hashes](docs/PREVIEW-BUILDS.md).
