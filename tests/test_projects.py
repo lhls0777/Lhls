@@ -106,4 +106,15 @@ class Projects(unittest.TestCase):
         with patch('subprocess.check_output') as call:
             with self.assertRaises(ValueError):load('webos-control-center').inventory(['bad@host','22'])
             call.assert_not_called()
+    def test_ethernet_inventory(self):
+        mod=load('multigig-network-toolkit')
+        payload={'Name':'Ethernet','InterfaceDescription':'Demo','Status':'Up','LinkSpeed':'2.5 Gbps','MacAddress':'omit'}
+        with patch('sys.platform','win32'),patch('subprocess.run',return_value=MagicMock(returncode=0,stdout=json.dumps(payload))):
+            data=json.loads(mod.ethernet_report())
+            self.assertEqual(data[0]['LinkSpeed'],'2.5 Gbps')
+            self.assertNotIn('MacAddress',data[0])
+    def test_ethernet_non_windows(self):
+        with patch('sys.platform','linux'),patch('subprocess.run') as run:
+            with self.assertRaises(RuntimeError):load('multigig-network-toolkit').ethernet_report()
+            run.assert_not_called()
 if __name__=='__main__':unittest.main()
