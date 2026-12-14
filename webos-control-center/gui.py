@@ -30,6 +30,19 @@ def inventory(values):
             continue
     raise RuntimeError('Application inventory unavailable / Inventário indisponível')
 
+def backup_inventory(values, path):
+    """Save a fresh, allowlisted inventory without overwriting local files."""
+    import json
+    from datetime import datetime, timezone
+    from pathlib import Path
+    data=json.loads(inventory(values))
+    snapshot={'schema':1,'kind':'webos-app-inventory','created_utc':datetime.now(timezone.utc).isoformat(),'apps':data['apps']}
+    payload=json.dumps(snapshot,ensure_ascii=False,indent=2)+'\n'
+    target=Path(path)
+    with target.open('x',encoding='utf-8') as stream:
+        stream.write(payload)
+    return 'Inventory backup saved / Inventário salvo'
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -58,14 +71,20 @@ def main():
     bar=ttk.Frame(root,padding=(24,0));bar.pack(fill='x')
     phase=['ready']; status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
     result=queue.Queue()
-    def worker(values,mode='diagnostics'):
-        try:result.put((True,(inventory(values) if mode=='inventory' else execute(values))))
+    def worker(values,mode='diagnostics',path=None):
+        try:result.put((True,(backup_inventory(values,path) if mode=='backup' else inventory(values) if mode=='inventory' else execute(values))))
         except Exception as e:result.put((False,str(e)))
-    def run(mode='diagnostics'):
-        values=[e.get() for e in inputs];button.configure(state='disabled');inventory_button.configure(state='disabled');phase[0]='working'; update_status()
-        threading.Thread(target=worker,args=(values,mode),daemon=True).start()
+    def run(mode='diagnostics',path=None):
+        values=[e.get() for e in inputs];button.configure(state='disabled');inventory_button.configure(state='disabled');backup_button.configure(state='disabled');phase[0]='working'; update_status()
+        threading.Thread(target=worker,args=(values,mode,path),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
     inventory_button=ttk.Button(bar,text='Apps / Aplicativos',command=lambda:run('inventory'));inventory_button.pack(side='left',padx=6)
+    def backup():
+        from tkinter import messagebox
+        if not messagebox.askyesno(TITLE,'Save private app inventory locally? / Salvar inventário privado localmente?'):return
+        path=filedialog.asksaveasfilename(defaultextension='.json',filetypes=[('JSON','*.json')])
+        if path:run('backup',path)
+    backup_button=ttk.Button(bar,text='Backup JSON',command=backup);backup_button.pack(side='left',padx=6)
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
@@ -80,7 +99,7 @@ def main():
     export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
         try:
-            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal');inventory_button.configure(state='normal')
+            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal');inventory_button.configure(state='normal');backup_button.configure(state='normal')
         except queue.Empty:pass
         root.after(100,poll)
     def update_status():
