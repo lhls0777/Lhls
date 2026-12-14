@@ -44,10 +44,21 @@ def main():
     def worker(values):
         try:result.put((True,execute(values)))
         except Exception as e:result.put((False,str(e)))
+    auto=tk.BooleanVar(value=False)
+    interval=tk.StringVar(value='60')
     def run():
         values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
+    ttk.Checkbutton(bar,text='Auto',variable=auto).pack(side='left',padx=5)
+    ttk.Entry(bar,textvariable=interval,width=5).pack(side='left')
+    ttk.Label(bar,text='sec').pack(side='left')
+    def refresh_tick():
+        try:seconds=max(15,min(3600,int(interval.get())))
+        except ValueError:seconds=60
+        if auto.get() and phase[0]!='working' and all(e.get().strip() for e in inputs):run()
+        root.after(seconds*1000,refresh_tick)
+    root.after(60000,refresh_tick)
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     search=tk.StringVar()
     ttk.Label(frame,text='Filter entities / Filtrar entidades').pack(anchor='w')

@@ -60,3 +60,7 @@ Desktop UI is experimental and has not been validated on real hardware. / Interf
 ## Desktop improvements / Melhorias gráficas
 
 Manual SMART queries append temperature samples to a local JSONL history, grouped by device path, with minimum and maximum. / Consultas manuais gravam temperaturas em histórico JSONL local por caminho do dispositivo, com mínimo e máximo. No automatic polling; device paths can change.
+
+### Automatic refresh / Atualização automática
+
+Enable Auto and enter an interval in seconds (15–3600; first scheduled check after 60 seconds). Disabled by default; no overlapping requests. / Ative Auto e informe o intervalo em segundos (15–3600; primeira verificação após 60 segundos). Desativado por padrão; sem consultas simultâneas.

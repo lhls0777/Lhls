@@ -78,6 +78,43 @@ def main():
     draw_calendar()
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
+    def manage():
+        import sqlite3,datetime
+        from pathlib import Path
+        from tkinter import messagebox
+        if phase[0]=='working':return
+        win=tk.Toplevel(root);win.title('Manage hearings / Gerenciar audiências');win.geometry('720x420')
+        tree=ttk.Treeview(win,columns=('date','title'),show='headings',selectmode='browse')
+        tree.heading('date',text='Date / Data');tree.heading('title',text='Title / Título');tree.pack(fill='both',expand=True)
+        path=Path.home()/'.jurisdesk.sqlite'
+        def reload():
+            tree.delete(*tree.get_children())
+            with sqlite3.connect(path) as db:
+                db.execute('create table if not exists hearings (date text, title text)')
+                for ident,date,title in db.execute('select rowid,date,title from hearings order by date'):
+                    tree.insert('', 'end',iid=str(ident),values=(date,title))
+        date=ttk.Entry(win);date.pack(fill='x');title=ttk.Entry(win);title.pack(fill='x')
+        def select(_):
+            if tree.selection():
+                d,t=tree.item(tree.selection()[0],'values')
+                date.delete(0,'end');date.insert(0,d);title.delete(0,'end');title.insert(0,t)
+        tree.bind('<<TreeviewSelect>>',select)
+        def change(delete=False):
+            if not tree.selection():return
+            ident=int(tree.selection()[0])
+            try:
+                if delete and not messagebox.askyesno(TITLE,'Delete selected hearing? / Excluir audiência?',parent=win):return
+                with sqlite3.connect(path) as db:
+                    if delete:db.execute('delete from hearings where rowid=?',(ident,))
+                    else:
+                        if not title.get().strip():raise ValueError('Title required / Título obrigatório')
+                        db.execute('update hearings set date=?,title=? where rowid=?',(datetime.datetime.fromisoformat(date.get()).isoformat(),title.get(),ident))
+                reload()
+            except (ValueError,sqlite3.Error) as e:messagebox.showerror(TITLE,str(e),parent=win)
+        ttk.Button(win,text='Save / Salvar',command=change).pack(side='left')
+        ttk.Button(win,text='Delete / Excluir',command=lambda:change(True)).pack(side='left')
+        reload()
+    ttk.Button(bar,text='Manage / Gerenciar',command=manage).pack(side='left',padx=6)
     def export():
         from pathlib import Path
         path=filedialog.asksaveasfilename(defaultextension='.txt',filetypes=[('Text','*.txt')])

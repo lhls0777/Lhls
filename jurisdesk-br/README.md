@@ -60,3 +60,7 @@ Desktop UI is experimental and has not been validated on real hardware. / Interf
 ## Desktop improvements / Melhorias gráficas
 
 Monthly date picker with previous/next navigation; selecting a day fills the hearing date at 09:00, editable before saving. / Calendário mensal navegável; selecionar um dia preenche a data às 09:00, editável antes de salvar. Existing records are listed below; editing and deletion are not yet implemented.
+
+### Manage records / Gerenciar registros
+
+Manage opens a local record editor with save and confirmed deletion. Refresh the main list after editing. / Gerenciar abre um editor local com salvamento e exclusão confirmada. Atualize a lista principal após editar.

@@ -61,3 +61,7 @@ Desktop UI is experimental and has not been validated on real hardware. / Interf
 ## Desktop improvements / Melhorias gráficas
 
 The desktop interface supports case-insensitive filtering of the last retrieved entity list. Export reflects the visible filtered results. / A interface permite filtrar a última lista de entidades sem distinção de maiúsculas. A exportação reflete os resultados visíveis.
+
+### Automatic refresh / Atualização automática
+
+Enable Auto and enter an interval in seconds (15–3600; first scheduled check after 60 seconds). Disabled by default; no overlapping requests. / Ative Auto e informe o intervalo em segundos (15–3600; primeira verificação após 60 segundos). Desativado por padrão; sem consultas simultâneas.
