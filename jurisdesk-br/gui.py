@@ -17,6 +17,31 @@ def execute(values):
             db.execute('insert into hearings values (?,?)',(datetime.datetime.fromisoformat(values[0]).isoformat(),values[1]))
         return '\n'.join(f'{d} | {t}' for d,t in db.execute('select * from hearings order by date')) or 'No hearings / Sem audiências'
 
+def calendar_ics(rows):
+    import datetime,uuid
+    def escape(value):
+        return value.replace('\\','\\\\').replace('\r\n','\\n').replace('\r','\\n').replace('\n','\\n').replace(';','\\;').replace(',','\\,')
+    def fold(line):
+        parts=[];part=''
+        for char in line:
+            if len((part+char).encode('utf-8'))>75:
+                parts.append(part);part=' '
+            part+=char
+        return '\r\n'.join(parts+[part])
+    stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LHLS//JurisDesk BR//EN','CALSCALE:GREGORIAN']
+    for ident,date,title in rows:
+        start=datetime.datetime.fromisoformat(date)
+        if start.tzinfo is not None:
+            start=start.astimezone(datetime.timezone.utc)
+            dt=start.strftime('%Y%m%dT%H%M%SZ')
+        else:
+            dt=start.strftime('%Y%m%dT%H%M%S')
+        uid=uuid.uuid5(uuid.NAMESPACE_URL,f'jurisdesk:{ident}:{date}:{title}')
+        lines.extend(['BEGIN:VEVENT',f'UID:{uid}@jurisdesk.local',f'DTSTAMP:{stamp}',f'DTSTART:{dt}','SUMMARY:'+escape(title),'CLASS:PRIVATE','BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Hearing reminder','END:VALARM','END:VEVENT'])
+    lines.append('END:VCALENDAR')
+    return '\r\n'.join(map(fold,lines))+'\r\n'
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x820');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -115,6 +140,21 @@ def main():
         ttk.Button(win,text='Delete / Excluir',command=lambda:change(True)).pack(side='left')
         reload()
     ttk.Button(bar,text='Manage / Gerenciar',command=manage).pack(side='left',padx=6)
+    def export_calendar():
+        import sqlite3
+        from pathlib import Path
+        from tkinter import messagebox
+        if phase[0]=='working':return
+        if not messagebox.askyesno(TITLE,'Export hearing titles and dates? Keep this file private. / Exportar títulos e datas? Mantenha o arquivo privado.'):return
+        path=filedialog.asksaveasfilename(defaultextension='.ics',filetypes=[('iCalendar','*.ics')])
+        if not path:return
+        try:
+            with sqlite3.connect(Path.home()/'.jurisdesk.sqlite') as db:
+                db.execute('create table if not exists hearings (date text, title text)')
+                rows=db.execute('select rowid,date,title from hearings order by date').fetchall()
+            Path(path).write_bytes(calendar_ics(rows).encode('utf-8'))
+        except (OSError,ValueError,sqlite3.Error) as e:messagebox.showerror(TITLE,str(e))
+    ttk.Button(bar,text='Calendar / Agenda (.ics)',command=export_calendar).pack(side='left',padx=6)
     def export():
         from pathlib import Path
         path=filedialog.asksaveasfilename(defaultextension='.txt',filetypes=[('Text','*.txt')])
