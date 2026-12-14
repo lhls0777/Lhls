@@ -65,3 +65,7 @@ The desktop interface supports case-insensitive filtering of the last retrieved 
 ### Automatic refresh / Atualização automática
 
 Enable Auto and enter an interval in seconds (15–3600; first scheduled check after 60 seconds). Disabled by default; no overlapping requests. / Ative Auto e informe o intervalo em segundos (15–3600; primeira verificação após 60 segundos). Desativado por padrão; sem consultas simultâneas.
+
+## Light controls / Controle de iluminação
+
+Light / Luz supports explicit turn_on and turn_off for a single light entity, with confirmation, HTTPS certificate validation and no redirects. HTTP installations cannot use this control. Refresh to verify actual state. Tokens are not saved by this feature. / Controle individual de luzes com confirmação, HTTPS e sem redirecionamento. Instalações HTTP não podem usar este controle. Atualize para verificar o estado real. O recurso não grava tokens.
