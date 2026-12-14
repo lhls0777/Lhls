@@ -86,3 +86,7 @@ Open an issue with reproducible, sanitized details or submit a focused pull requ
 ## Desktop apps / Aplicativos gráficos
 
 Each project now includes `gui.py`, a dark-themed Tkinter interface with EN/PT field labels and background task execution. Run `python gui.py` inside the desired project. / Cada projeto inclui uma interface escura com rótulos EN/PT e execução em segundo plano. Execute `python gui.py` na pasta desejada. Experimental; real-device validation pending. / Experimental; validação em dispositivos reais pendente.
+
+## Builds and validation / Compilação e validação
+
+See [validation guide](docs/VALIDATION.md) and [GitHub Actions](https://github.com/lhls0777/Lhls/actions). Automated tests, screenshot capture and Windows executable builds are configured; results depend on successful CI runs. / Testes, capturas e compilação Windows configurados; os resultados dependem da execução bem-sucedida da CI.

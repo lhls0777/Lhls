@@ -65,7 +65,11 @@ def main():
         for label,field in zip(labels,FIELDS):label.configure(text=field[int(pt)])
         button.configure(text='Executar' if pt else 'Run')
     lang.trace_add('write',translate)
-    root.after(100,poll);root.mainloop()
+    root.after(100,poll)
+    import os
+    if os.environ.get('LHLS_UI_SMOKE') == '1':
+        root.after(1800, root.destroy)
+    root.mainloop()
 
 if __name__=='__main__':
     main()
