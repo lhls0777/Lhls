@@ -117,4 +117,18 @@ class Projects(unittest.TestCase):
         with patch('sys.platform','linux'),patch('subprocess.run') as run:
             with self.assertRaises(RuntimeError):load('multigig-network-toolkit').ethernet_report()
             run.assert_not_called()
+    def test_ha_light_control(self):
+        mod=load('ha-desktop-companion')
+        with patch('urllib.request.build_opener') as build:
+            build.return_value.open.return_value.__enter__.return_value.read.return_value=b'[]'
+            self.assertIn('accepted',mod.control(['https://example.com','fake'],'light.demo','turn_on'))
+            req=build.return_value.open.call_args.args[0]
+            self.assertEqual(req.get_method(),'POST')
+            self.assertEqual(json.loads(req.data),{'entity_id':'light.demo'})
+    def test_ha_control_restrictions(self):
+        mod=load('ha-desktop-companion')
+        with patch('urllib.request.build_opener') as build:
+            for url,entity,action in [('http://example.com','light.demo','turn_on'),('https://example.com','lock.demo','turn_on'),('https://example.com','light.demo','toggle')]:
+                with self.assertRaises(ValueError):mod.control([url,'fake'],entity,action)
+            build.assert_not_called()
 if __name__=='__main__':unittest.main()
