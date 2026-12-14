@@ -7,8 +7,19 @@ TITLE = "MediaExtract Studio"
 ACCENT = "#f472b6"
 FIELDS = [["Video folder","Pasta de vídeos",""],["Format","Formato","mp3"]]
 
-def execute(values, progress=None, cancel=None):
-    import subprocess, tempfile, os
+def progress_estimate(lines,duration,elapsed):
+    import math
+    if not math.isfinite(duration) or duration<=0:return None
+    for line in reversed(lines):
+        if line.startswith('out_time_us='):
+            try:seconds=max(0,int(line.split('=',1)[1])/1e6)
+            except ValueError:continue
+            fraction=min(1,seconds/duration)
+            return fraction, max(0,elapsed*(1-fraction)/fraction) if fraction>0 else None
+    return None
+
+def execute(values, progress=None, cancel=None, individual=None):
+    import subprocess, tempfile, os, time
     from pathlib import Path
     folder=Path(values[0])
     if not values[0] or not folder.is_dir(): raise ValueError('Select a valid folder')
@@ -23,21 +34,39 @@ def execute(values, progress=None, cancel=None):
         dest=out/(f.name+'.'+fmt)
         if dest.exists():lines.append('Skipped: '+f.name);continue
         fd,tmp=tempfile.mkstemp(suffix='.'+fmt,dir=out);os.close(fd)
+        progress_path=tmp+'.progress'
+        duration=0
         try:
-            with subprocess.Popen(['ffmpeg','-nostdin','-y','-i',str(f),'-vn',*codecs[fmt],tmp],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) as proc:
+            if individual:
+                try:
+                    probe=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(f)],capture_output=True,text=True,timeout=10)
+                    if probe.returncode==0:duration=float(probe.stdout.strip())
+                except (OSError,ValueError,subprocess.TimeoutExpired):pass
+                individual(0,None)
+            started=time.monotonic()
+            with subprocess.Popen(['ffmpeg','-nostdin','-progress',progress_path,'-y','-i',str(f),'-vn',*codecs[fmt],tmp],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) as proc:
                 while proc.poll() is None:
                     if cancel and cancel.wait(.2):
                         proc.terminate()
                         try:proc.wait(timeout=5)
                         except subprocess.TimeoutExpired:proc.kill();proc.wait()
                         return '\n'.join(lines+['Cancelled / Cancelado'])
-                    if not cancel:
-                        proc.wait()
+                    if not cancel:time.sleep(.2)
+                    if individual and duration>0:
+                        try:
+                            with open(progress_path,'rb') as stream:
+                                stream.seek(max(0,os.fstat(stream.fileno()).st_size-8192))
+                                estimate=progress_estimate(stream.read().decode('utf-8',errors='replace').splitlines(),duration,time.monotonic()-started)
+                            if estimate:individual(*estimate)
+                        except OSError:pass
                 if proc.returncode==0:
+                    if individual:individual(1,0)
                     try:os.link(tmp,dest);lines.append('OK: '+f.name)
                     except FileExistsError:lines.append('Skipped: '+f.name)
                 else:lines.append('Failed: '+f.name)
-        finally:Path(tmp).unlink(missing_ok=True)
+        finally:
+            Path(tmp).unlink(missing_ok=True)
+            Path(progress_path).unlink(missing_ok=True)
     if progress:progress(len(files),len(files),'Done / Concluído')
     return '\n'.join(lines) or 'No supported videos / Nenhum vídeo compatível'
 
@@ -74,12 +103,16 @@ def main():
     result=queue.Queue()
     progress_queue=queue.Queue()
     progress_bar=ttk.Progressbar(bar,length=150,mode='determinate');progress_bar.pack(side='left',padx=8)
+    file_queue=queue.Queue()
+    file_status=tk.StringVar(value='File / Arquivo: —')
+    ttk.Label(root,textvariable=file_status).pack(anchor='w',padx=24)
+    file_bar=ttk.Progressbar(root,maximum=100);file_bar.pack(fill='x',padx=24)
     cancel=threading.Event()
     def worker(values):
-        try:result.put((True,execute(values,lambda i,n,f:progress_queue.put((i,n,f)),cancel)))
+        try:result.put((True,execute(values,lambda i,n,f:progress_queue.put((i,n,f)),cancel,lambda fraction,eta:file_queue.put((fraction,eta)))))
         except Exception as e:result.put((False,str(e)))
     def run():
-        cancel.clear();progress_bar.configure(value=0);values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
+        file_bar.configure(value=0);file_status.set('File / Arquivo: —');cancel.clear();progress_bar.configure(value=0);values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
     ttk.Button(bar,text='Cancel / Cancelar',command=cancel.set).pack(side='left',padx=5)
@@ -100,6 +133,10 @@ def main():
                 messagebox.showerror(TITLE,str(e))
     export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
+        try:
+            while True:
+                fraction,eta=file_queue.get_nowait();file_bar.configure(value=fraction*100);file_status.set(f'File / Arquivo: {fraction:.0%} | ETA: '+(f'{eta:.0f}s' if eta is not None else '—'))
+        except queue.Empty:pass
         try:
             while True:
                 i,n,f=progress_queue.get_nowait();progress_bar.configure(maximum=max(n,1),value=i);status.set(f'{i}/{n} {f}')
