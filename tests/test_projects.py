@@ -75,4 +75,14 @@ class Projects(unittest.TestCase):
                 self.assertIn('Skipped',mod.execute([d,'flac']))
                 proc.assert_not_called()
             self.assertEqual(dest.read_bytes(),b'existing')
+    def test_calendar_export(self):
+        mod=load('jurisdesk-br')
+        data=mod.calendar_ics([(1,'2027-01-15T14:00:00-03:00','Audiência, teste; linha\nnova')])
+        self.assertIn('DTSTART:20270115T170000Z\r\n',data)
+        self.assertIn('SUMMARY:Audiência\\, teste\\; linha\\nnova',data)
+        self.assertIn('TRIGGER:-PT30M',data)
+        self.assertTrue(data.endswith('END:VCALENDAR\r\n'))
+    def test_calendar_utf8_folding(self):
+        data=load('jurisdesk-br').calendar_ics([(1,'2027-01-15T14:00','á'*100)])
+        self.assertTrue(all(len(line.encode('utf-8'))<=75 for line in data.split('\r\n')))
 if __name__=='__main__':unittest.main()
