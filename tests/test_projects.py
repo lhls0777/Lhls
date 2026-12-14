@@ -131,4 +131,13 @@ class Projects(unittest.TestCase):
             for url,entity,action in [('http://example.com','light.demo','turn_on'),('https://example.com','lock.demo','turn_on'),('https://example.com','light.demo','toggle')]:
                 with self.assertRaises(ValueError):mod.control([url,'fake'],entity,action)
             build.assert_not_called()
+    def test_media_progress_estimate(self):
+        mod=load('mediaextract-studio')
+        self.assertEqual(mod.progress_estimate(['out_time_us=25000000'],100,10),(.25,30))
+        self.assertEqual(mod.progress_estimate(['out_time_us=120000000'],100,10),(1,0))
+    def test_media_progress_unknown(self):
+        mod=load('mediaextract-studio')
+        self.assertIsNone(mod.progress_estimate(['out_time_us=N/A'],100,10))
+        self.assertIsNone(mod.progress_estimate(['out_time_us=1'],0,10))
+        self.assertEqual(mod.progress_estimate(['out_time_us=0'],100,10),(0,None))
 if __name__=='__main__':unittest.main()
