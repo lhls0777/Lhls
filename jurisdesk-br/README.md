@@ -64,3 +64,7 @@ Monthly date picker with previous/next navigation; selecting a day fills the hea
 ### Manage records / Gerenciar registros
 
 Manage opens a local record editor with save and confirmed deletion. Refresh the main list after editing. / Gerenciar abre um editor local com salvamento e exclusão confirmada. Atualize a lista principal após editar.
+
+## Calendar export / Exportação de agenda
+
+Use Calendar / Agenda (.ics) to export saved hearings with a 30-minute display reminder. Import manually into your calendar. Dates without offsets are floating local times; check the destination timezone. Private classification is not encryption. The file contains hearing titles and dates; keep it confidential. Re-importing edited hearings may create duplicates. / Exporte audiências com lembrete de 30 minutos e importe manualmente. Datas sem offset usam horário local flutuante; confira o fuso de destino. A classificação privada não criptografa o arquivo. Proteja os dados e confira possíveis duplicatas após alterações.
