@@ -150,4 +150,7 @@ class Projects(unittest.TestCase):
         mod=load('multigig-network-toolkit')
         self.assertEqual(mod.throughput_bars('Sender / Envio: 9.400 Gbps\nReceiver / Recepção: 9.300 Gbps'),[('Sender / Envio',9.4),('Receiver / Recepção',9.3)])
         self.assertEqual(mod.throughput_bars('Sender / Envio: NaN Gbps'),[])
+    def test_ha_widget_rows(self):
+        mod=load('ha-desktop-companion')
+        self.assertEqual(mod.widget_rows('light.demo   |   on\nsensor.temp   |   23',['sensor.temp','light.missing','light.demo']),[('sensor.temp','23'),('light.missing','unknown'),('light.demo','on')])
 if __name__=='__main__':unittest.main()
