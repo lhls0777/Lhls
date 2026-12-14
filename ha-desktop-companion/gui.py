@@ -49,6 +49,16 @@ def main():
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
+    search=tk.StringVar()
+    ttk.Label(frame,text='Filter entities / Filtrar entidades').pack(anchor='w')
+    ttk.Entry(frame,textvariable=search).pack(fill='x',pady=(0,8))
+    all_rows=[]
+    def filter_rows(*_):
+        query=search.get().casefold()
+        output.configure(state='normal');output.delete('1.0','end')
+        output.insert('end','\n'.join(row for row in all_rows if query in row.casefold()))
+        output.configure(state='disabled')
+    search.trace_add('write',filter_rows)
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
     def export():
@@ -62,7 +72,7 @@ def main():
     export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
         try:
-            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
+            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');all_rows[:]=msg.splitlines();filter_rows();phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
         except queue.Empty:pass
         root.after(100,poll)
     def update_status():

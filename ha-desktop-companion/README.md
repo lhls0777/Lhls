@@ -57,3 +57,7 @@ Experimental prototype; hardware and end-to-end validation pending. The illustra
 Run `python gui.py` from this folder. Requires Tkinter (on Linux, install your distribution's Python Tk package). The desktop UI provides editable inputs, background execution, output and EN/PT field labels. Existing CLI requirements and limitations still apply. / Execute `python gui.py` nesta pasta. Requer Tkinter. A interface oferece campos editáveis, execução em segundo plano, resultados e rótulos EN/PT. Os requisitos e limitações da CLI continuam válidos.
 
 Desktop UI is experimental and has not been validated on real hardware. / Interface experimental ainda não validada em hardware real.
+
+## Desktop improvements / Melhorias gráficas
+
+The desktop interface supports case-insensitive filtering of the last retrieved entity list. Export reflects the visible filtered results. / A interface permite filtrar a última lista de entidades sem distinção de maiúsculas. A exportação reflete os resultados visíveis.
