@@ -12,6 +12,24 @@ def execute(values):
     if not values[0] or values[0].startswith('-'): raise ValueError('Invalid host')
     return subprocess.check_output(['ssh','-p',str(int(values[1])),'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=8','root@'+values[0],'printf "=== KERNEL ===\\n"; uname -a; printf "=== STORAGE ===\\n"; df -h; printf "=== UPTIME ===\\n"; uptime; printf "=== OS ===\\n"; cat /etc/os-release 2>/dev/null || true'],stderr=subprocess.STDOUT,text=True,timeout=30)
 
+def inventory(values):
+    import subprocess,json,re
+    host=values[0].strip()
+    port=int(values[1])
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*',host) or not 1<=port<=65535:
+        raise ValueError('Invalid host or port')
+    base=['ssh','-p',str(port),'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=8','root@'+host]
+    for service in ('com.webos.applicationManager','com.webos.service.applicationmanager'):
+        try:
+            raw=subprocess.check_output(base+[f"luna-send -n 1 -w 5000 luna://{service}/listApps '{{}}'"],stderr=subprocess.STDOUT,text=True,timeout=20)
+            data=json.loads(raw)
+            if data.get('returnValue') is not True or not isinstance(data.get('apps'),list):continue
+            apps=[{k:str(a.get(k,'')) for k in ('id','title','version')} for a in data['apps'] if isinstance(a,dict) and a.get('id')]
+            return json.dumps({'count':len(apps),'apps':sorted(apps,key=lambda a:a['id'])},ensure_ascii=False,indent=2)
+        except (subprocess.CalledProcessError,subprocess.TimeoutExpired,ValueError,AttributeError):
+            continue
+    raise RuntimeError('Application inventory unavailable / Inventário indisponível')
+
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
     root.configure(bg='#101827')
@@ -40,13 +58,14 @@ def main():
     bar=ttk.Frame(root,padding=(24,0));bar.pack(fill='x')
     phase=['ready']; status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
     result=queue.Queue()
-    def worker(values):
-        try:result.put((True,execute(values)))
+    def worker(values,mode='diagnostics'):
+        try:result.put((True,(inventory(values) if mode=='inventory' else execute(values))))
         except Exception as e:result.put((False,str(e)))
-    def run():
-        values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
-        threading.Thread(target=worker,args=(values,),daemon=True).start()
+    def run(mode='diagnostics'):
+        values=[e.get() for e in inputs];button.configure(state='disabled');inventory_button.configure(state='disabled');phase[0]='working'; update_status()
+        threading.Thread(target=worker,args=(values,mode),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
+    inventory_button=ttk.Button(bar,text='Apps / Aplicativos',command=lambda:run('inventory'));inventory_button.pack(side='left',padx=6)
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
@@ -61,7 +80,7 @@ def main():
     export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
         try:
-            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
+            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal');inventory_button.configure(state='normal')
         except queue.Empty:pass
         root.after(100,poll)
     def update_status():
