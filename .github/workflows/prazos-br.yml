@@ -1,0 +1,24 @@
+name: prazos-br
+on:
+  push:
+    paths: ["prazos-br/**", ".github/workflows/prazos-br.yml"]
+  pull_request:
+    paths: ["prazos-br/**", ".github/workflows/prazos-br.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.13']
+    defaults:
+      run:
+        working-directory: prazos-br
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - run: prazos prazo 15 -d 2027-04-15 -c calendarios/exemplo.txt --curto
+      - run: prazos cnj 0001234-51.2027.8.16.0001

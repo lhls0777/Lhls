@@ -1,0 +1,33 @@
+name: Cálculo de prazo errado (prazos-br)
+description: O vencimento calculado não bate com o que você esperava.
+labels: ["prazos-br", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Não informe número de processo, nomes de partes nem documentos. As datas bastam."
+  - type: input
+    id: comando
+    attributes:
+      label: Comando usado
+      placeholder: prazos prazo 15 -d 2027-04-15 -c tjpr-2027.txt
+    validations:
+      required: true
+  - type: input
+    id: obtido
+    attributes:
+      label: Vencimento calculado
+    validations:
+      required: true
+  - type: input
+    id: esperado
+    attributes:
+      label: Vencimento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: fundamento
+    attributes:
+      label: Fundamento
+      description: Artigo, súmula ou ato do tribunal que leva à data esperada.
+    validations:
+      required: true

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prazos-br"
+version = "0.1.0"
+description = "Prazos processuais em dias úteis (CPC) e números CNJ, com memória de cálculo."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "lhls0777" }]
+keywords = ["direito", "prazos", "cpc", "cnj", "advocacia", "brasil"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Topic :: Office/Business",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+prazos = "prazos_br.cli:main"
+
+[project.urls]
+Repository = "https://github.com/lhls0777/Lhls"
+Issues = "https://github.com/lhls0777/Lhls/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
