@@ -63,3 +63,7 @@ Batch progress bar and current filename, updated between files. / Barra de progr
 ## Audio formats and cancellation / Formatos e cancelamento
 
 GUI supports MP3, FLAC, WAV and M4A (AAC). Cancellation terminates the active FFmpeg process and removes temporary output. Completed files remain. Output folders use Audio_FORMAT; publishing completed files requires hard-link support (e.g. NTFS). / A interface suporta MP3, FLAC, WAV e M4A (AAC). Cancelar encerra o FFmpeg ativo e remove a saída temporária. Arquivos concluídos permanecem. A pasta de saída usa Audio_FORMAT e requer suporte a hard links (ex.: NTFS).
+
+## Individual progress / Progresso individual
+
+The desktop app uses ffprobe duration and FFmpeg out_time_us to estimate current-file completion and ETA. Install ffprobe alongside ffmpeg on PATH. Unknown durations omit the estimate; probing can delay cancellation by up to 10 seconds. ETA is approximate, not batch-wide. Temporary progress files are removed after processing. / O aplicativo estima progresso e tempo restante do arquivo atual usando ffprobe e FFmpeg. Instale ambos no PATH. Duração desconhecida omite a estimativa; a sondagem pode atrasar o cancelamento em até 10 segundos. O ETA é aproximado e não representa o lote inteiro. Arquivos temporários são removidos ao final.
