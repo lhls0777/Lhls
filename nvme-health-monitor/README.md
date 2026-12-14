@@ -64,3 +64,7 @@ Manual SMART queries append temperature samples to a local JSONL history, groupe
 ### Automatic refresh / Atualização automática
 
 Enable Auto and enter an interval in seconds (15–3600; first scheduled check after 60 seconds). Disabled by default; no overlapping requests. / Ative Auto e informe o intervalo em segundos (15–3600; primeira verificação após 60 segundos). Desativado por padrão; sem consultas simultâneas.
+
+## Temperature chart and alerts / Gráfico e alertas
+
+The chart displays the latest 120 valid temperature readings for the selected device path, spaced by sample order, not elapsed time. The configurable temperature warning defaults to 70 °C; this is a user-adjustable heuristic, not a manufacturer limit. SMART failure and nonzero NVMe critical warning are displayed separately. Missing data is not proof of health. Alerts are in-app only. / O gráfico mostra as últimas 120 leituras válidas por caminho do dispositivo, em ordem de amostragem, não por tempo decorrido. O alerta configurável de 70 °C é uma referência ajustável, não limite do fabricante. Falhas SMART e avisos críticos NVMe aparecem separadamente. Ausência de dados não comprova saúde. Alertas apenas na janela.
