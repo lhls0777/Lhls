@@ -1,24 +1,24 @@
-# v0.1.0 — Preview release candidate / Candidato a lançamento experimental
+# v0.1.0 — Experimental candidate / Candidato experimental
 
-## Validation / Validação
+Source revision / Revisão: `6557a49d63aaf6c2d49d375e04764569518628b0`.
 
-- 2026-12-14: repository user reported all six preview Windows applications functional after testing. Exact hardware, test cases and feature coverage were not supplied; this is user-reported acceptance, not independent certification.
-- CI: [successful desktop validation and Windows builds](https://github.com/lhls0777/Lhls/actions/runs/49287831367), source `8088b83da8d8de8a857ef9d19e294e9ed14242fe`.
-- [Downloads and ZIP hashes / Downloads e hashes](PREVIEW-BUILDS.md).
+CI passed on 2026-12-14: [syntax](https://github.com/lhls0777/Lhls/actions/runs/49336912380), [desktop tests and Windows builds](https://github.com/lhls0777/Lhls/actions/runs/49336912471). 28 regression test methods defined in shared suite. / 28 métodos de teste definidos.
 
-## Included / Incluído
+[Matching builds, screenshots and ZIP digests / Builds, capturas e hashes](PREVIEW-BUILDS.md).
 
-- HA Desktop Companion: entity listing, search and opt-in refresh.
-- webOS Control Center: read-only SSH diagnostics.
-- MultiGig Network Toolkit: TCP latency chart and iPerf3 throughput.
-- JurisDesk BR: local SQLite hearing management and calendar.
-- NVMe Health Monitor: SMART reports and temperature history.
-- MediaExtract Studio: MP3, FLAC, WAV and M4A conversion and cancellation.
+## Scope / Escopo
+
+- HA: filters, refresh, session favorites, confirmed HTTPS light commands / filtros, atualização, favoritos por sessão, luzes via HTTPS com confirmação.
+- webOS: read-only SSH diagnostics, app inventory and local JSON snapshot, no restore / diagnóstico SSH, inventário e backup JSON local, sem restauração.
+- MultiGig: TCP latency, iPerf3 sender/receiver bars, Windows adapter inventory / latência, barras de vazão, adaptadores Windows.
+- JurisDesk: local calendar, editing, ICS and reminders while open / calendário, edição, ICS e alertas com aplicativo aberto.
+- NVMe: SMART, history, charts and in-app alerts / SMART, histórico, gráficos e alertas.
+- MediaExtract: four formats, cancellation, per-file progress and ETA / quatro formatos, cancelamento, progresso e ETA.
 
 ## Limitations / Limitações
 
-Unsigned portable executables; external dependencies required; no installer, comprehensive hardware coverage or security certification. Advanced roadmap features remain pending. Prazos BR is a separate project and is not included in this six-app desktop build. / Executáveis portáteis sem assinatura; dependências externas necessárias; sem instalador, cobertura integral de hardware ou certificação de segurança. Funcionalidades avançadas pendentes. Prazos BR é um projeto separado.
+Unsigned portable executables, external dependencies, no installer or comprehensive physical validation. Earlier six builds reported functional by user; new features not covered by that report. Screenshots generated in Linux CI, not visually reviewed. Prazos BR separate. / Executáveis portáteis sem assinatura, dependências externas, sem instalador ou validação física abrangente. Usuário confirmou versões anteriores, não os novos recursos. Capturas Linux ainda sem revisão visual. Prazos BR separado.
 
-## Publication gate / Publicação
+## Publication / Publicação
 
-Candidate notes only: no Git tag or GitHub Release is created by this document. Review CI for the exact source revision and attach matching binaries and checksums before publishing a prerelease. Keep the tested build available as a rollback reference.
+Candidate only, no tag or release created by these notes. Archive digests are reported by GitHub, not independently verified. Publish only matching source and binaries, with explicit experimental label. / Apenas candidato, sem tag ou release criada por estas notas. Hashes informados pelo GitHub, sem verificação independente. Publicar somente código e binários correspondentes, com indicação experimental.
