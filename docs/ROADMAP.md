@@ -2,9 +2,9 @@
 
 | Project | Implemented / Implementado | Next / Próximo |
 |---|---|---|
-| HA | Filters, refresh, light controls / Filtros, atualização, luzes | Widgets |
-| webOS | Read-only diagnostics, inventory / Diagnóstico e inventário | Safe backups / Backups seguros |
-| MultiGig | Latency chart, iPerf3, adapter inventory / Gráfico, iPerf3, adaptadores | Throughput gauge / Velocímetro |
+| HA | Filters, refresh, light controls, session favorites / Filtros, atualização, luzes, favoritos por sessão | Real-device validation / Validar dispositivos |
+| webOS | Read-only diagnostics, inventory JSON backup / Diagnóstico e backup JSON de inventário | Validate on TV; no restore / Validar na TV; sem restauração |
+| MultiGig | Latency and throughput charts, iPerf3, adapter inventory / Gráficos, iPerf3, adaptadores | Real network validation / Validar rede real |
 | JurisDesk | Calendar, editing, ICS, local reminders / Calendário, edição, ICS, alertas | Validate reminders / Validar alertas |
 | NVMe | History, chart, in-app alerts / Histórico, gráfico, alertas | Validate new tests and real readings / Validar testes e leituras reais |
 | MediaExtract | Formats, cancellation, per-file ETA / Formatos, cancelamento, ETA individual | Real media validation / Validar mídia real |
