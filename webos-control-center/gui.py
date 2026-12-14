@@ -10,7 +10,7 @@ FIELDS = [["Host","Host",""],["Port","Porta","22"]]
 def execute(values):
     import subprocess
     if not values[0] or values[0].startswith('-'): raise ValueError('Invalid host')
-    return subprocess.check_output(['ssh','-p',str(int(values[1])),'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=8','root@'+values[0],'uname -a; df -h; uptime'],stderr=subprocess.STDOUT,text=True,timeout=30)
+    return subprocess.check_output(['ssh','-p',str(int(values[1])),'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=8','root@'+values[0],'printf "=== KERNEL ===\\n"; uname -a; printf "=== STORAGE ===\\n"; df -h; printf "=== UPTIME ===\\n"; uptime; printf "=== OS ===\\n"; cat /etc/os-release 2>/dev/null || true'],stderr=subprocess.STDOUT,text=True,timeout=30)
 
 def main():
     root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)

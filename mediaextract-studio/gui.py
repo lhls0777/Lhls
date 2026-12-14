@@ -7,19 +7,22 @@ TITLE = "MediaExtract Studio"
 ACCENT = "#f472b6"
 FIELDS = [["Video folder","Pasta de vídeos",""]]
 
-def execute(values):
+def execute(values, progress=None):
     import subprocess
     from pathlib import Path
     folder=Path(values[0])
     if not values[0] or not folder.is_dir(): raise ValueError('Select a valid folder')
     out=folder/'Audio_MP3';out.mkdir(exist_ok=True);lines=[]
-    for f in sorted(folder.iterdir()):
+    files=[f for f in sorted(folder.iterdir()) if f.is_file() and f.suffix.lower() in {'.mp4','.mkv','.mov','.avi','.webm'}]
+    for index,f in enumerate(files,1):
+        if progress:progress(index-1,len(files),f.name)
         if f.is_file() and f.suffix.lower() in {'.mp4','.mkv','.mov','.avi','.webm'}:
             dest=out/(f.name+'.mp3')
             if dest.exists(): lines.append('Skipped: '+f.name);continue
             r=subprocess.run(['ffmpeg','-nostdin','-n','-i',str(f),'-vn','-c:a','libmp3lame','-q:a','0',str(dest)],capture_output=True)
             if r.returncode: dest.unlink(missing_ok=True)
             lines.append(('OK: ' if not r.returncode else 'Failed: ')+f.name)
+    if progress:progress(len(files),len(files),'Done / Concluído')
     return '\n'.join(lines) or 'No supported videos / Nenhum vídeo compatível'
 
 def main():
@@ -50,8 +53,10 @@ def main():
     bar=ttk.Frame(root,padding=(24,0));bar.pack(fill='x')
     phase=['ready']; status=tk.StringVar(value='Ready');ttk.Label(bar,textvariable=status).pack(side='right')
     result=queue.Queue()
+    progress_queue=queue.Queue()
+    progress_bar=ttk.Progressbar(bar,length=150,mode='determinate');progress_bar.pack(side='left',padx=8)
     def worker(values):
-        try:result.put((True,execute(values)))
+        try:result.put((True,execute(values,lambda i,n,f:progress_queue.put((i,n,f)))))
         except Exception as e:result.put((False,str(e)))
     def run():
         values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
@@ -70,6 +75,10 @@ def main():
                 messagebox.showerror(TITLE,str(e))
     export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
+        try:
+            while True:
+                i,n,f=progress_queue.get_nowait();progress_bar.configure(maximum=max(n,1),value=i);status.set(f'{i}/{n} {f}')
+        except queue.Empty:pass
         try:
             ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
         except queue.Empty:pass

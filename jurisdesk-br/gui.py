@@ -18,7 +18,7 @@ def execute(values):
         return '\n'.join(f'{d} | {t}' for d,t in db.execute('select * from hearings order by date')) or 'No hearings / Sem audiências'
 
 def main():
-    root=tk.Tk();root.title(TITLE);root.geometry('940x650');root.minsize(700,480)
+    root=tk.Tk();root.title(TITLE);root.geometry('940x820');root.minsize(700,480)
     root.configure(bg='#101827')
     style=ttk.Style(root);style.theme_use('clam')
     style.configure('TFrame',background='#101827')
@@ -53,6 +53,29 @@ def main():
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
+    import calendar,datetime
+    today=datetime.date.today()
+    month=[today.year,today.month]
+    calendar_bar=ttk.Frame(frame);calendar_bar.pack(fill='x')
+    month_label=ttk.Label(calendar_bar);month_label.pack(side='left',expand=True)
+    grid=ttk.Frame(frame);grid.pack(fill='x')
+    def draw_calendar():
+        for child in grid.winfo_children():child.destroy()
+        y,m=month
+        month_label.configure(text=f'{y:04}-{m:02}')
+        for i,day in enumerate(['Mon/Seg','Tue/Ter','Wed/Qua','Thu/Qui','Fri/Sex','Sat/Sáb','Sun/Dom']):
+            grid.columnconfigure(i,weight=1);ttk.Label(grid,text=day).grid(row=0,column=i)
+        def choose(day):
+            inputs[0].delete(0,'end');inputs[0].insert(0,f'{y:04}-{m:02}-{day:02}T09:00')
+        for row,week in enumerate(calendar.monthcalendar(y,m),1):
+            for col,day in enumerate(week):
+                if day:ttk.Button(grid,text=str(day),command=lambda d=day:choose(d)).grid(row=row,column=col,sticky='ew')
+    def shift(delta):
+        index=month[0]*12+month[1]-1+delta
+        month[:]=[index//12,index%12+1];draw_calendar()
+    ttk.Button(calendar_bar,text='‹',command=lambda:shift(-1)).pack(side='left')
+    ttk.Button(calendar_bar,text='›',command=lambda:shift(1)).pack(side='right')
+    draw_calendar()
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
     def export():

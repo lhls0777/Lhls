@@ -45,11 +45,32 @@ def main():
     def worker(values):
         try:result.put((True,execute(values)))
         except Exception as e:result.put((False,str(e)))
+    active_device=['']
     def run():
-        values=[e.get() for e in inputs];button.configure(state='disabled');phase[0]='working'; update_status()
+        values=[e.get() for e in inputs];active_device[0]=values[0];button.configure(state='disabled');phase[0]='working'; update_status()
         threading.Thread(target=worker,args=(values,),daemon=True).start()
     button=ttk.Button(bar,text='Run',style='Accent.TButton',command=run);button.pack(side='left')
     frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
+    history=ttk.Label(frame,text='History / Histórico: no readings')
+    history.pack(anchor='w')
+    readings=[]
+    def record(msg):
+        import json,datetime
+        from pathlib import Path
+        data=json.loads(msg)
+        temp=(data.get('temperature') or {}).get('current')
+        if not isinstance(temp,(int,float)):return
+        item={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'device':active_device[0],'temperature_c':temp}
+        path=Path.home()/'.lhls-nvme-history.jsonl'
+        with path.open('a',encoding='utf-8') as f:f.write(json.dumps(item)+'\n')
+        readings.clear()
+        with path.open(encoding='utf-8') as f:
+            for line in f:
+                try:
+                    row=json.loads(line)
+                    if row.get('device')==active_device[0]:readings.append(row['temperature_c'])
+                except (ValueError,KeyError):continue
+        history.configure(text=f'History / Histórico: {len(readings)} | Min {min(readings)} °C | Max {max(readings)} °C')
     output=tk.Text(frame,bg='#172235',fg='#e2e8f0',font=('Consolas',11),relief='flat',padx=14,pady=14,wrap='word',state='disabled')
     scroll=ttk.Scrollbar(frame,command=output.yview);output.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');output.pack(fill='both',expand=True)
     def export():
@@ -63,7 +84,11 @@ def main():
     export_button=ttk.Button(bar,text='Export',command=export);export_button.pack(side='left',padx=8)
     def poll():
         try:
-            ok,msg=result.get_nowait();output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
+            ok,msg=result.get_nowait()
+            if ok:
+                try:record(msg)
+                except (OSError,ValueError,TypeError) as e:history.configure(text=str(e))
+            output.configure(state='normal');output.delete('1.0','end');output.insert('end',msg);output.configure(state='disabled');phase[0]='done' if ok else 'error';update_status();button.configure(state='normal')
         except queue.Empty:pass
         root.after(100,poll)
     def update_status():
