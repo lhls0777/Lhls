@@ -107,3 +107,35 @@ See [validation guide](docs/VALIDATION.md) and [GitHub Actions](https://github.c
 ## Experimental candidate / Candidato experimental
 
 [Current features and roadmap / Funcionalidades e roadmap](docs/ROADMAP.md) · [v0.1.0 candidate notes / Notas](docs/RELEASE-v0.1.0.md) · [Matching Windows builds, screenshots and hashes / Builds, capturas e hashes](docs/PREVIEW-BUILDS.md).
+
+## Animation resources / Recursos de animação
+
+External repositories / Repositórios externos
+
+### UI and transitions / Interfaces e transições
+
+| Project / Projeto | Use | Aplicação |
+| --- | --- | --- |
+| [Affect UI](https://github.com/flohoeller/affectui) | Animated UI components | Componentes de interface animados |
+| [Motion](https://github.com/motiondivision/motion) | Gestures and transitions | Gestos e transições |
+| [Anime.js](https://github.com/juliangarnier/anime) | Animation timelines | Linhas do tempo de animação |
+| [Shifty](https://github.com/jeremyckahn/shifty) | Value interpolation | Interpolação de valores |
+| [TweenJS](https://github.com/CreateJS/TweenJS) | Property transitions | Transições de propriedades |
+
+### Video and animation / Vídeo e animação
+
+| Project / Projeto | Use | Aplicação |
+| --- | --- | --- |
+| [Remotion Skills](https://github.com/remotion-dev/skills) | Agent skills for video creation | Instruções para agentes criarem vídeos |
+| [Lottie Web](https://github.com/airbnb/lottie-web) | Lottie playback in browsers | Reprodução de animações Lottie no navegador |
+| [Manim](https://github.com/ManimCommunity/manim) | Math animations in Python | Animações matemáticas em Python |
+| [Motion Canvas](https://github.com/motion-canvas/motion-canvas) | Animated videos in TypeScript | Vídeos animados em TypeScript |
+| [gifenc](https://github.com/mattdesl/gifenc) | GIF encoding | Codificação de GIFs |
+
+### 2D and 3D graphics / Gráficos 2D e 3D
+
+| Project / Projeto | Use | Aplicação |
+| --- | --- | --- |
+| [Konva](https://github.com/konvajs/konva) | Interactive 2D graphics | Gráficos 2D interativos |
+| [Two.js](https://github.com/jonobr1/two.js) | Vector drawing | Desenho vetorial |
+| [LUME](https://github.com/lume/lume) | 3D scenes in HTML | Cenas 3D em HTML |
