@@ -139,3 +139,9 @@ External repositories / Repositórios externos
 | [Konva](https://github.com/konvajs/konva) | Interactive 2D graphics | Gráficos 2D interativos |
 | [Two.js](https://github.com/jonobr1/two.js) | Vector drawing | Desenho vetorial |
 | [LUME](https://github.com/lume/lume) | 3D scenes in HTML | Cenas 3D em HTML |
+
+## Desktop automation / Automação de desktop
+
+| External project / Projeto externo | Use | Aplicação |
+| --- | --- | --- |
+| [Freefall](https://github.com/walidboulanouar/freefall) | Control Mac apps by voice on macOS 14 or later | Controle de aplicativos por voz no macOS 14 ou superior |
